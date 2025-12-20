@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
+import { ConfirmProvider } from '@/components/ui/confirm-dialog'
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { Toaster } from "@/components/ui/sonner";
+import { AuthProvider } from "@/contexts/auth-context";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -19,16 +22,19 @@ export const metadata: Metadata = {
 
 export default function RootLayout({
   children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+}: Readonly<{ children: React.ReactNode; }>) {
   return (
     <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
-        {children}
+
+      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+        <ConfirmProvider>
+          <AuthProvider>
+            {children}
+          </AuthProvider>
+        </ConfirmProvider>
+        <Toaster />
       </body>
+
     </html>
   );
 }
