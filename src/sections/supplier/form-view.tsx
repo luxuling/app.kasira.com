@@ -3,7 +3,7 @@
 import * as React from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { createClient } from '@/lib/supabase/client'
+import { supplierActions } from '@/lib/supplier-actions'
 import { routes } from '@/lib/routes'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -19,15 +19,7 @@ import {
 import { PageContainer, PageHeader, PageTitle, PageContent } from '@/components/ui/page-container'
 import { ArrowLeft, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
-
-type SupplierFormData = {
-  name: string
-  contact_person: string
-  email: string
-  phone: string
-  address: string
-  notes: string
-}
+import type { SupplierFormData } from '@/types/supplier'
 
 type SupplierFormViewProps = {
   supplierId?: string
@@ -45,23 +37,15 @@ export default function SupplierFormView({ supplierId }: SupplierFormViewProps) 
     email: '',
     phone: '',
     address: '',
-    notes: '',
   })
 
-  const supabase = React.useMemo(() => createClient(), [])
-
-  // Fetch supplier data in edit mode
   React.useEffect(() => {
     if (!isEditMode) return
 
     const fetchSupplier = async () => {
       try {
         setIsLoading(true)
-        const { data, error } = await supabase
-          .from('suppliers')
-          .select('*')
-          .eq('id', supplierId)
-          .single()
+        const { data, error } = await supplierActions.fetchSupplier(supplierId)
 
         if (error) throw error
 
@@ -72,7 +56,6 @@ export default function SupplierFormView({ supplierId }: SupplierFormViewProps) 
             email: data.email || '',
             phone: data.phone || '',
             address: data.address || '',
-            notes: data.notes || '',
           })
         }
       } catch (error) {
@@ -86,7 +69,7 @@ export default function SupplierFormView({ supplierId }: SupplierFormViewProps) 
     }
 
     fetchSupplier()
-  }, [isEditMode, supplierId, supabase, router])
+  }, [isEditMode, supplierId, router])
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -108,21 +91,8 @@ export default function SupplierFormView({ supplierId }: SupplierFormViewProps) 
     try {
       setIsSubmitting(true)
 
-      const supplierData = {
-        name: formData.name.trim(),
-        contact_person: formData.contact_person.trim() || null,
-        email: formData.email.trim() || null,
-        phone: formData.phone.trim() || null,
-        address: formData.address.trim() || null,
-        notes: formData.notes.trim() || null,
-      }
-
       if (isEditMode) {
-        // Update existing supplier
-        const { error } = await supabase
-          .from('suppliers')
-          .update(supplierData)
-          .eq('id', supplierId)
+        const { error } = await supplierActions.updateSupplier(supplierId, formData)
 
         if (error) throw error
 
@@ -130,10 +100,7 @@ export default function SupplierFormView({ supplierId }: SupplierFormViewProps) 
           description: 'The supplier has been successfully updated.',
         })
       } else {
-        // Create new supplier
-        const { error } = await supabase
-          .from('suppliers')
-          .insert([supplierData])
+        const { error } = await supplierActions.createSupplier(formData)
 
         if (error) throw error
 
@@ -201,7 +168,7 @@ export default function SupplierFormView({ supplierId }: SupplierFormViewProps) 
                 <CardHeader>
                   <CardTitle>Supplier Information</CardTitle>
                   <CardDescription>
-                    {isEditMode ? 'Update the details of the supplier' : 'Enter the basic details of the supplier'}
+                    {isEditMode ? 'Update details of supplier' : 'Enter basic details of supplier'}
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -237,12 +204,6 @@ export default function SupplierFormView({ supplierId }: SupplierFormViewProps) 
                     <Label htmlFor="address">Address</Label>
                     <Textarea id="address" name="address" placeholder="Enter supplier address" value={formData.address}
                       onChange={handleChange} disabled={isSubmitting} rows={3} />
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="notes">Notes</Label>
-                    <Textarea id="notes" name="notes" placeholder="Additional notes or comments" value={formData.notes}
-                      onChange={handleChange} disabled={isSubmitting} rows={4} />
                   </div>
                 </CardContent>
               </Card>

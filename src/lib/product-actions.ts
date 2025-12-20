@@ -8,9 +8,6 @@ import type {
 } from '@/types/product'
 
 export const productActions = {
-  /**
-   * Fetch all products with optional filters and supplier data
-   */
   async fetchProducts(filters?: ProductListFilters): Promise<ProductResponse> {
     try {
       const supabase = createClient()
@@ -25,7 +22,6 @@ export const productActions = {
 
       if (filters?.search) {
         const searchTerm = `%${filters.search.trim()}%`
-        console.log(searchTerm)
         countQuery = countQuery
           .or(`name.ilike.${searchTerm},sku.ilike.${searchTerm}`)
       }
@@ -52,15 +48,12 @@ export const productActions = {
         .order('name', { ascending: true })
         .range(offset, offset + perPage - 1)
 
-      // Apply search filter
       if (filters?.search) {
         const searchTerm = `%${filters.search.trim()}%`
-        console.log(searchTerm)
         query = query
           .or(`name.ilike.${searchTerm},sku.ilike.${searchTerm}`)
       }
 
-      // Apply supplier filter
       if (filters?.supplier_id) {
         query = query.eq('supplier_id', filters.supplier_id)
       }
@@ -93,9 +86,6 @@ export const productActions = {
     }
   },
 
-  /**
-   * Fetch single product by ID with supplier data
-   */
   async fetchProduct(id: string): Promise<ProductDetailResponse> {
     try {
       const supabase = createClient()
@@ -130,14 +120,10 @@ export const productActions = {
     }
   },
 
-  /**
-   * Create new product
-   */
   async createProduct(productData: ProductFormData): Promise<ProductDetailResponse> {
     try {
       const supabase = createClient()
-
-      // Prepare product data
+      
       const data = {
         supplier_id: productData.supplier_id,
         name: productData.name.trim(),
@@ -146,7 +132,7 @@ export const productActions = {
         buy_price: parseFloat(productData.buy_price.toString()),
         sell_price: parseFloat(productData.sell_price.toString()),
         min_stock_level: parseInt(productData.min_stock_level.toString()),
-        current_stock: 0 // Initialize with 0 stock
+        current_stock: 0
       }
 
       const { data: result, error } = await supabase
@@ -179,14 +165,10 @@ export const productActions = {
     }
   },
 
-  /**
-   * Update existing product
-   */
   async updateProduct(id: string, productData: ProductFormData): Promise<ProductDetailResponse> {
     try {
       const supabase = createClient()
-
-      // Prepare update data
+      
       const data = {
         supplier_id: productData.supplier_id,
         name: productData.name.trim(),
@@ -228,13 +210,10 @@ export const productActions = {
     }
   },
 
-  /**
-   * Delete product (hard delete - will destroy history)
-   */
   async deleteProduct(id: string): Promise<{ error: unknown }> {
     try {
       const supabase = createClient()
-
+      
       const { error } = await supabase
         .from('products')
         .delete()
@@ -249,9 +228,6 @@ export const productActions = {
     }
   },
 
-  /**
-   * Check SKU uniqueness
-   */
   async isSKUUnique(sku: string, excludeId?: string): Promise<boolean> {
     try {
       const supabase = createClient()
@@ -260,7 +236,6 @@ export const productActions = {
         .select('id')
         .eq('sku', sku.trim())
 
-      // If updating, exclude current product from check
       if (excludeId) {
         query = query.neq('id', excludeId)
       }
@@ -269,7 +244,6 @@ export const productActions = {
 
       if (error) throw error
 
-      // If no data found, SKU is unique
       return !data || data.length === 0
     } catch (error) {
       console.error('Error checking SKU uniqueness:', error)

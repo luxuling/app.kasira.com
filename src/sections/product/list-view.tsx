@@ -3,7 +3,7 @@
 import * as React from 'react'
 import Link from 'next/link'
 import { productActions } from '@/lib/product-actions'
-import { productSupplierActions } from '@/lib/product-supplier-actions'
+import { supplierActions } from '@/lib/supplier-actions'
 import { routes } from '@/lib/routes'
 import { Button } from '@/components/ui/button'
 import {
@@ -46,7 +46,8 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { useConfirm } from '@/components/ui/confirm-dialog'
-import type { Product, ProductListFilters, SupplierOption, ProductResponse } from '@/types/product'
+import type { Product, ProductListFilters, ProductResponse } from '@/types/product'
+import type { SupplierOption } from '@/types/supplier'
 import { formatCurrency } from '@/lib/utils'
 
 export default function ProductsView() {
@@ -93,10 +94,10 @@ export default function ProductsView() {
   }, [filters])
 
   // Fetch suppliers with pagination
-  const fetchSuppliers = React.useCallback(async (page: number = 1, append: boolean = false, search: string = '') => {
+  const fetchSuppliers = React.useCallback(async (page: number = 1, append: boolean = false) => {
     try {
       setSuppliersLoading(true)
-      const { data, hasMore } = await productSupplierActions.fetchSuppliers(search, page, 10)
+      const { data, hasMore } = await supplierActions.searchSuppliersForProducts('', page, 10)
       
       if (append) {
         setSuppliers(prev => [...prev, ...data])
@@ -117,7 +118,7 @@ export default function ProductsView() {
     if (suppliersLoading || !hasMoreSuppliers) return
     const nextPage = supplierPage + 1
     setSupplierPage(nextPage)
-    fetchSuppliers(nextPage, true, '')
+    fetchSuppliers(nextPage, true)
   }, [supplierPage, suppliersLoading, hasMoreSuppliers, fetchSuppliers])
 
 

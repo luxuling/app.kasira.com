@@ -4,7 +4,7 @@ import * as React from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { productActions } from '@/lib/product-actions'
-import { productSupplierActions } from '@/lib/product-supplier-actions'
+import { supplierActions } from '@/lib/supplier-actions'
 import { routes } from '@/lib/routes'
 import { generateSKU, formatSKU, validateSKU } from '@/lib/utils/sku-generator'
 import { Button } from '@/components/ui/button'
@@ -23,7 +23,8 @@ import { PageContainer, PageHeader, PageTitle, PageContent } from '@/components/
 import { Badge } from '@/components/ui/badge'
 import { ArrowLeft, Loader2, Check, X, RefreshCw } from 'lucide-react'
 import { toast } from 'sonner'
-import type { ProductFormData, SupplierOption } from '@/types/product'
+import type { ProductFormData } from '@/types/product'
+import type { SupplierOption } from '@/types/supplier'
 
 type ProductFormViewProps = {
   productId?: string
@@ -69,7 +70,7 @@ export default function ProductFormView({ productId }: ProductFormViewProps) {
   const fetchSuppliers = React.useCallback(async (page: number = 1, append: boolean = false) => {
     try {
       setSuppliersLoading(true)
-      const { data, hasMore } = await productSupplierActions.fetchSuppliers('', page, 10)
+      const { data, hasMore } = await supplierActions.searchSuppliersForProducts('', page, 10)
       
       if (append) {
         setSuppliers(prev => [...prev, ...data])

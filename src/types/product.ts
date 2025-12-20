@@ -1,3 +1,5 @@
+import type { Supplier, SupplierOption } from './supplier'
+
 export interface Product {
   id: string
   supplier_id: string
@@ -9,7 +11,6 @@ export interface Product {
   min_stock_level: number
   created_at: string
   updated_at: string
-  // Joined data
   suppliers?: Supplier
 }
 
@@ -48,19 +49,4 @@ export interface ProductDetailResponse {
   error: unknown
 }
 
-// Reuse Supplier type from auth types
-export interface Supplier {
-  id: string
-  name: string
-  contact_person: string | null
-  email: string | null
-  phone: string | null
-  address: string | null
-  created_at: string
-}
-
-// Type for supplier options in dropdowns
-export interface SupplierOption {
-  id: string
-  name: string
-}
+export type { Supplier, SupplierOption }

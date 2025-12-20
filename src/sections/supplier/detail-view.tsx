@@ -2,7 +2,7 @@
 
 import * as React from 'react'
 import Link from 'next/link'
-import { createClient } from '@/lib/supabase/client'
+import { supplierActions } from '@/lib/supplier-actions'
 import { routes } from '@/lib/routes'
 import { Button } from '@/components/ui/button'
 import {
@@ -23,38 +23,20 @@ import {
   MapPin, 
   User, 
   Building,
-  Calendar,
-  FileText
+  Calendar
 } from 'lucide-react'
 import { formatDateTime } from '@/lib/utils'
 import { toast } from 'sonner'
-
-type Supplier = {
-  id: string
-  name: string
-  contact_person: string | null
-  email: string | null
-  phone: string | null
-  address: string | null
-  notes: string | null
-  created_at: string
-  updated_at: string | null
-}
+import type { Supplier } from '@/types/supplier'
 
 export default function SupplierDetailView({ supplierId }: { supplierId: string }) {
   const [supplier, setSupplier] = React.useState<Supplier | null>(null)
   const [loading, setLoading] = React.useState(true)
 
-  const supabase = React.useMemo(() => createClient(), [])
-
   const fetchSupplier = React.useCallback(async () => {
     try {
       setLoading(true)
-      const { data, error } = await supabase
-        .from('suppliers')
-        .select('*')
-        .eq('id', supplierId)
-        .single()
+      const { data, error } = await supplierActions.fetchSupplier(supplierId)
 
       if (error) throw error
       setSupplier(data)
@@ -66,7 +48,7 @@ export default function SupplierDetailView({ supplierId }: { supplierId: string 
     } finally {
       setLoading(false)
     }
-  }, [supplierId, supabase])
+  }, [supplierId])
 
   React.useEffect(() => {
     fetchSupplier()
@@ -154,7 +136,6 @@ export default function SupplierDetailView({ supplierId }: { supplierId: string 
 
       <PageContent>
         <div className="grid gap-6 lg:grid-cols-3">
-          {/* Main Information */}
           <div className="lg:col-span-2 space-y-6">
             <Card>
               <CardHeader>
@@ -169,7 +150,6 @@ export default function SupplierDetailView({ supplierId }: { supplierId: string 
                 </div>
               </CardHeader>
               <CardContent className="space-y-6">
-                {/* Contact Person */}
                 {supplier.contact_person && (
                   <div className="flex items-start gap-3">
                     <User className="h-4 w-4 text-muted-foreground mt-0.5" />
@@ -180,7 +160,6 @@ export default function SupplierDetailView({ supplierId }: { supplierId: string 
                   </div>
                 )}
 
-                {/* Email */}
                 {supplier.email && (
                   <div className="flex items-start gap-3">
                     <Mail className="h-4 w-4 text-muted-foreground mt-0.5" />
@@ -196,7 +175,6 @@ export default function SupplierDetailView({ supplierId }: { supplierId: string 
                   </div>
                 )}
 
-                {/* Phone */}
                 {supplier.phone && (
                   <div className="flex items-start gap-3">
                     <Phone className="h-4 w-4 text-muted-foreground mt-0.5" />
@@ -212,7 +190,6 @@ export default function SupplierDetailView({ supplierId }: { supplierId: string 
                   </div>
                 )}
 
-                {/* Address */}
                 {supplier.address && (
                   <div className="flex items-start gap-3">
                     <MapPin className="h-4 w-4 text-muted-foreground mt-0.5" />
@@ -224,29 +201,11 @@ export default function SupplierDetailView({ supplierId }: { supplierId: string 
                     </div>
                   </div>
                 )}
-
-                {/* Notes */}
-                {supplier.notes && (
-                  <>
-                    <Separator />
-                    <div className="flex items-start gap-3">
-                      <FileText className="h-4 w-4 text-muted-foreground mt-0.5" />
-                      <div>
-                        <p className="font-medium text-sm">Notes</p>
-                        <p className="text-sm text-muted-foreground whitespace-pre-wrap">
-                          {supplier.notes}
-                        </p>
-                      </div>
-                    </div>
-                  </>
-                )}
               </CardContent>
             </Card>
           </div>
 
-          {/* Sidebar */}
           <div className="space-y-6">
-            {/* Actions Card */}
             <Card>
               <CardHeader>
                 <CardTitle>Actions</CardTitle>
@@ -270,7 +229,6 @@ export default function SupplierDetailView({ supplierId }: { supplierId: string 
               </CardContent>
             </Card>
 
-            {/* Details Card */}
             <Card>
               <CardHeader>
                 <CardTitle>Details</CardTitle>
@@ -312,7 +270,6 @@ export default function SupplierDetailView({ supplierId }: { supplierId: string 
               </CardContent>
             </Card>
 
-            {/* Status Card */}
             <Card>
               <CardHeader>
                 <CardTitle>Status</CardTitle>

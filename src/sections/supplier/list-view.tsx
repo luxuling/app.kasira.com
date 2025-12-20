@@ -2,7 +2,7 @@
 
 import * as React from 'react'
 import Link from 'next/link'
-import { createClient } from '@/lib/supabase/client'
+import { supplierActions } from '@/lib/supplier-actions'
 import { routes } from '@/lib/routes'
 import { Button } from '@/components/ui/button'
 import {
@@ -47,56 +47,36 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { useConfirm } from '@/components/ui/confirm-dialog'
-
-type Supplier = {
-  id: string
-  name: string
-  contact_person: string | null
-  email: string | null
-  phone: string | null
-  address: string | null
-  created_at: string
-}
-
-const ITEMS_PER_PAGE = 10
+import type { Supplier, SupplierListFilters, SupplierResponse } from '@/types/supplier'
 
 export default function SuppliersView() {
   const { confirm } = useConfirm()
-  const supabase = React.useMemo(() => createClient(), [])
-
   const [suppliers, setSuppliers] = React.useState<Supplier[]>([])
+  const [pagination, setPagination] = React.useState<SupplierResponse['pagination'] | null>(null)
   const [loading, setLoading] = React.useState(true)
-  const [searchQuery, setSearchQuery] = React.useState('')
+  const [filters, setFilters] = React.useState<SupplierListFilters>({
+    search: '',
+    page: 1,
+    per_page: 10
+  })
   const [currentPage, setCurrentPage] = React.useState(1)
-  const [totalCount, setTotalCount] = React.useState(0)
 
-  const totalPages = Math.max(1, Math.ceil(totalCount / ITEMS_PER_PAGE))
-
-  const fetchSuppliers = React.useCallback(async () => {
+  const fetchSuppliers = React.useCallback(async (page?: number) => {
     try {
       setLoading(true)
-
-      const from = (currentPage - 1) * ITEMS_PER_PAGE
-      const to = from + ITEMS_PER_PAGE - 1
-
-      let query = supabase
-        .from('suppliers')
-        .select('*', { count: 'exact' })
-        .order('name', { ascending: true })
-        .range(from, to)
-
-      if (searchQuery.trim()) {
-        query = query.or(
-          `name.ilike.%${searchQuery}%,contact_person.ilike.%${searchQuery}%,email.ilike.%${searchQuery}%,phone.ilike.%${searchQuery}%`
-        )
-      }
-
-      const { data, error, count } = await query
+      const pageNum = page || filters.page || 1
+      const updatedFilters = { ...filters, page: pageNum }
+      
+      const { data, pagination: pagData, error } = await supplierActions.fetchSuppliers(updatedFilters)
 
       if (error) throw error
-
       setSuppliers(data || [])
-      setTotalCount(count || 0)
+      setPagination(pagData)
+      
+      if (page !== undefined) {
+        setFilters(prev => ({ ...prev, page }))
+        setCurrentPage(pageNum)
+      }
     } catch (error) {
       toast.error('Failed to load suppliers', {
         description: error instanceof Error ? error.message : 'Unknown error',
@@ -104,20 +84,16 @@ export default function SuppliersView() {
     } finally {
       setLoading(false)
     }
-  }, [supabase, currentPage, searchQuery])
+  }, [filters])
 
   React.useEffect(() => {
     fetchSuppliers()
   }, [fetchSuppliers])
 
-  React.useEffect(() => {
-    setCurrentPage(1)
-  }, [searchQuery])
-
-  const handleDelete = async (id: string) => {
+  const handleDelete = async (id: string, supplierName: string) => {
     const confirmed = await confirm({
-      title: 'Are you sure?',
-      description: 'This will permanently delete the supplier.',
+      title: 'Delete Supplier?',
+      description: `This will permanently delete "${supplierName}". This action cannot be undone.`,
       confirmText: 'Delete',
       cancelText: 'Cancel',
       variant: 'destructive',
@@ -126,23 +102,32 @@ export default function SuppliersView() {
     if (!confirmed) return
 
     try {
-      const { error } = await supabase.from('suppliers').delete().eq('id', id)
+      const { error } = await supplierActions.deleteSupplier(id)
+      
       if (error) throw error
-
-      toast.success('Supplier deleted')
-
-      const remaining = totalCount - 1
-      const newTotalPages = Math.max(1, Math.ceil(remaining / ITEMS_PER_PAGE))
-      if (currentPage > newTotalPages) {
-        setCurrentPage(newTotalPages)
-      } else {
-        fetchSuppliers()
+      
+      toast.success('Supplier deleted', {
+        description: `"${supplierName}" has been permanently deleted.`,
+      })
+      
+      await fetchSuppliers(currentPage)
+      
+      if (pagination && suppliers.length === 1 && currentPage > 1) {
+        await fetchSuppliers(currentPage - 1)
       }
     } catch (error) {
+      console.error(error)
       toast.error('Failed to delete supplier', {
         description: error instanceof Error ? error.message : 'Unknown error',
       })
     }
+  }
+
+  const handleFilterChange = async (key: keyof SupplierListFilters, value: string) => {
+    const updatedFilters = { ...filters, [key]: value, page: 1 }
+    setFilters(updatedFilters)
+    setCurrentPage(1)
+    await fetchSuppliers(1)
   }
 
   return (
@@ -173,8 +158,8 @@ export default function SuppliersView() {
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   placeholder="Search suppliers..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
+                  value={filters.search || ''}
+                  onChange={(e) => handleFilterChange('search', e.target.value)}
                   className="pl-9"
                 />
               </div>
@@ -201,7 +186,7 @@ export default function SuppliersView() {
                   ) : suppliers.length === 0 ? (
                     <TableRow>
                       <TableCell colSpan={5} className="text-center">
-                        {searchQuery
+                        {filters.search
                           ? 'No suppliers found matching your search.'
                           : 'No suppliers yet.'}
                       </TableCell>
@@ -242,7 +227,7 @@ export default function SuppliersView() {
                               <DropdownMenuSeparator />
                               <DropdownMenuItem
                                 className="text-destructive"
-                                onClick={() => handleDelete(supplier.id)}
+                                onClick={() => handleDelete(supplier.id, supplier.name)}
                               >
                                 <Trash2 className="mr-2 h-4 w-4" />
                                 Delete
@@ -257,37 +242,31 @@ export default function SuppliersView() {
               </Table>
             </div>
 
-            {totalCount > 0 && (
+            {pagination && pagination.total > 0 && (
               <div className="flex items-center justify-between mt-4">
                 <div className="text-sm text-muted-foreground">
-                  Showing {(currentPage - 1) * ITEMS_PER_PAGE + 1} to{' '}
-                  {Math.min(currentPage * ITEMS_PER_PAGE, totalCount)} of{' '}
-                  {totalCount} suppliers
+                  Showing {((pagination.currentPage - 1) * pagination.perPage) + 1} to{' '}
+                  {Math.min(pagination.currentPage * pagination.perPage, pagination.total)} of{' '}
+                  {pagination.total} suppliers
                 </div>
                 <div className="flex items-center gap-2">
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() =>
-                      setCurrentPage((p) => Math.max(1, p - 1))
-                    }
-                    disabled={currentPage === 1}
+                    onClick={() => fetchSuppliers(currentPage - 1)}
+                    disabled={!pagination.hasPrevPage}
                   >
                     <ChevronLeft className="h-4 w-4 mr-1" />
                     Previous
                   </Button>
                   <div className="text-sm">
-                    Page {currentPage} of {totalPages}
+                    Page {pagination.currentPage} of {pagination.totalPages}
                   </div>
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() =>
-                      setCurrentPage((p) =>
-                        Math.min(totalPages, p + 1)
-                      )
-                    }
-                    disabled={currentPage === totalPages}
+                    onClick={() => fetchSuppliers(currentPage + 1)}
+                    disabled={!pagination.hasNextPage}
                   >
                     Next
                     <ChevronRight className="h-4 w-4 ml-1" />
