@@ -43,10 +43,8 @@ export const routes = {
   // Inventory routes
   inventory: {
     list: '/dashboard/inventory',
-    detail: (id: string) => `/dashboard/inventory/${id}`,
-    history: (id: string) => `/dashboard/inventory/${id}/history`,
+    history: (id: string) => `/dashboard/inventory/${id}`,
     adjustment: '/dashboard/inventory/adjustment',
-    createAdjustment: '/dashboard/inventory/adjustment/create',
   },
 } as const
 
@@ -75,18 +73,6 @@ export const navigationItems: RouteConfig[] = [
     label: 'Inventory',
     icon: Warehouse,
     description: 'Stock management and adjustments',
-    children: [
-      {
-        path: routes.inventory.list,
-        label: 'Stock List',
-        description: 'View all product stock',
-      },
-      {
-        path: routes.inventory.adjustment,
-        label: 'Stock Adjustments',
-        description: 'Manage stock adjustments',
-      },
-    ],
   },
 ]
 
