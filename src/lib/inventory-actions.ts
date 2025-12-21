@@ -86,7 +86,7 @@ export const inventoryActions = {
         throw new Error('User not authenticated')
       }
 
-      if (adjustmentData.adjustment_type === 'OUT') {
+      if (adjustmentData.adjustment_type === 'out') {
         const { data: product, error: productError } = await supabase
           .from('products')
           .select('current_stock')
