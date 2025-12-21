@@ -9,6 +9,8 @@ export interface Product {
   buy_price: number
   sell_price: number
   min_stock_level: number
+  current_stock: number
+  last_stock_adjustment_id?: string
   created_at: string
   updated_at: string
   suppliers?: Supplier

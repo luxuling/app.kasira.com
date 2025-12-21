@@ -105,7 +105,6 @@ export const breadcrumbLabels: Record<string, string> = {
   '/dashboard/products': 'Products',
   '/dashboard/products/create': 'Create Product',
   '/dashboard/inventory': 'Inventory',
-  '/dashboard/inventory/adjustment': 'Stock Adjustments',
-  '/dashboard/inventory/adjustment/create': 'Create Adjustment',
+  '/dashboard/inventory/adjustment': 'Stock Adjustment',
   '/auth/login': 'Sign In',
 }
