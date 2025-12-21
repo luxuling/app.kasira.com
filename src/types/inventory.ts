@@ -55,7 +55,7 @@ export interface StockHistory {
 export interface StockAdjustmentForm {
   product_id: string
   adjustment_type: 'in' | 'out'
-  quantity: number
+  quantity: string; 
   reason: string
   notes?: string
 }

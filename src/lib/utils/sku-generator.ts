@@ -1,10 +1,5 @@
 import { createClient } from '@/lib/supabase/client'
 
-/**
- * Generate SKU from product name
- * Format: UPPERCASE-NAME-LAST4DIGITS
- * Example: "Wireless Mouse" -> "WIRELESS-MOUSE-1234"
- */
 export const generateSKU = (name: string): string => {
   if (!name || name.trim().length === 0) {
     return ''
@@ -18,12 +13,6 @@ export const generateSKU = (name: string): string => {
     + '-' + Date.now().toString().slice(-4) // Add timestamp suffix
 }
 
-/**
- * Validate SKU uniqueness against database
- * @param sku - SKU to validate
- * @param excludeId - Optional product ID to exclude from check (for updates)
- * @returns Promise<boolean> - true if SKU is unique, false if already exists
- */
 export const validateSKU = async (sku: string, excludeId?: string): Promise<boolean> => {
   if (!sku || sku.trim().length === 0) {
     return false
@@ -67,11 +56,6 @@ export const validateSKU = async (sku: string, excludeId?: string): Promise<bool
   }
 }
 
-/**
- * Format and clean SKU input
- * @param sku - Raw SKU input
- * @returns Formatted SKU
- */
 export const formatSKU = (sku: string): string => {
   return sku
     .toUpperCase()
@@ -80,17 +64,11 @@ export const formatSKU = (sku: string): string => {
     .trim()
 }
 
-/**
- * Check if SKU is valid format
- * @param sku - SKU to validate
- * @returns boolean - true if format is valid
- */
 export const isValidSKUFormat = (sku: string): boolean => {
   if (!sku || sku.trim().length === 0) {
     return false
   }
 
-  // SKU should be 3-50 characters, alphanumeric and hyphens only
   const skuPattern = /^[A-Z0-9-]{3,50}$/
   return skuPattern.test(sku.trim())
 }

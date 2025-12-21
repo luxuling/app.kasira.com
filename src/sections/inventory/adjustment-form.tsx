@@ -24,6 +24,7 @@ import { toast } from 'sonner'
 import { useConfirm } from '@/components/ui/confirm-dialog'
 import type { StockAdjustmentForm } from '@/types/inventory'
 import type { Product } from '@/types/product'
+import { decimalInputToNumber, inputToDecimal } from '@/lib/utils/number-formatter'
 
 export default function StockAdjustmentForm() {
   const router = useRouter()
@@ -34,7 +35,7 @@ export default function StockAdjustmentForm() {
   const [formData, setFormData] = React.useState<StockAdjustmentForm>({
     product_id: '',
     adjustment_type: 'in',
-    quantity: 0,
+    quantity: '0',
     reason: '',
     notes: ''
   })
@@ -96,8 +97,8 @@ export default function StockAdjustmentForm() {
   ) => {
     const { name, value } = e.target
     if (name === 'quantity') {
-      const numValue = parseInt(value) || 0
-      setFormData((prev) => ({ ...prev, [name]: Math.max(0, numValue) }))
+      const numValue = inputToDecimal(value)
+      setFormData((prev) => ({ ...prev, [name]: numValue }))
     } else {
       setFormData((prev) => ({ ...prev, [name]: value }))
     }
@@ -113,7 +114,7 @@ export default function StockAdjustmentForm() {
       return
     }
 
-    if (formData.quantity <= 0) {
+    if (decimalInputToNumber(formData.quantity) <= 0) {
       toast.error('Validation Error', {
         description: 'Quantity must be greater than 0',
       })
@@ -134,7 +135,7 @@ export default function StockAdjustmentForm() {
 Current Stock: ${selectedProduct?.current_stock || 0}
 New Stock: ${formData.adjustment_type === 'in' 
   ? (selectedProduct?.current_stock || 0) + formData.quantity
-  : Math.max(0, (selectedProduct?.current_stock || 0) - formData.quantity)
+  : Math.max(0, (selectedProduct?.current_stock || 0) - decimalInputToNumber(formData.quantity))
 }
 
 ⚠️ This action cannot be undone and will create a permanent record.`,
@@ -169,8 +170,8 @@ New Stock: ${formData.adjustment_type === 'in'
     if (!selectedProduct) return 0
     const current = selectedProduct.current_stock || 0
     return formData.adjustment_type === 'in' 
-      ? current + formData.quantity
-      : Math.max(0, current - formData.quantity)
+      ? current + decimalInputToNumber(formData.quantity) 
+      : Math.max(0, current - decimalInputToNumber(formData.quantity))
   }
 
   const getStockStatus = () => {
@@ -271,8 +272,6 @@ New Stock: ${formData.adjustment_type === 'in'
                     <Input 
                       id="quantity" 
                       name="quantity" 
-                      type="number" 
-                      min="1"
                       placeholder="Enter quantity" 
                       value={formData.quantity}
                       onChange={handleChange} 

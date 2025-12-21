@@ -6,6 +6,7 @@ import type {
   ProductResponse,
   ProductDetailResponse,
 } from '@/types/product'
+import { decimalInputToNumber } from './utils/number-formatter'
 
 export const productActions = {
   async fetchProducts(filters?: ProductListFilters): Promise<ProductResponse> {
@@ -129,9 +130,9 @@ export const productActions = {
         name: productData.name.trim(),
         sku: productData.sku.trim(),
         description: productData.description?.trim() || null,
-        buy_price: parseFloat(productData.buy_price.toString()),
-        sell_price: parseFloat(productData.sell_price.toString()),
-        min_stock_level: parseInt(productData.min_stock_level.toString()),
+        buy_price: decimalInputToNumber(productData.buy_price),
+        sell_price: decimalInputToNumber(productData.sell_price),
+        min_stock_level: decimalInputToNumber(productData.min_stock_level),
         current_stock: 0
       }
 
@@ -174,9 +175,9 @@ export const productActions = {
         name: productData.name.trim(),
         sku: productData.sku.trim(),
         description: productData.description?.trim() || null,
-        buy_price: parseFloat(productData.buy_price.toString()),
-        sell_price: parseFloat(productData.sell_price.toString()),
-        min_stock_level: parseInt(productData.min_stock_level.toString())
+        buy_price: decimalInputToNumber(productData.buy_price),
+        sell_price: decimalInputToNumber(productData.sell_price),
+        min_stock_level: decimalInputToNumber(productData.min_stock_level),
       }
 
       const { data: result, error } = await supabase

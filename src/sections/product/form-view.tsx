@@ -25,6 +25,7 @@ import { ArrowLeft, Loader2, Check, X, RefreshCw } from 'lucide-react'
 import { toast } from 'sonner'
 import type { ProductFormData } from '@/types/product'
 import type { SupplierOption } from '@/types/supplier'
+import { decimalInputToNumber, decimalToInput, inputToDecimal } from '@/lib/utils/number-formatter'
 
 type ProductFormViewProps = {
   productId?: string
@@ -45,9 +46,9 @@ export default function ProductFormView({ productId }: ProductFormViewProps) {
     name: '',
     sku: '',
     description: '',
-    buy_price: 0,
-    sell_price: 0,
-    min_stock_level: 0,
+    buy_price: '0',
+    sell_price: '0',
+    min_stock_level: '0',
   })
   const [skuValidation, setSkuValidation] = React.useState<{
     isValid: boolean | null
@@ -71,13 +72,13 @@ export default function ProductFormView({ productId }: ProductFormViewProps) {
     try {
       setSuppliersLoading(true)
       const { data, hasMore } = await supplierActions.searchSuppliersForProducts('', page, 10)
-      
+
       if (append) {
         setSuppliers(prev => [...prev, ...data])
       } else {
         setSuppliers(data)
       }
-      
+
       setHasMoreSuppliers(hasMore)
     } catch (error) {
       console.error('Error fetching suppliers:', error)
@@ -110,9 +111,9 @@ export default function ProductFormView({ productId }: ProductFormViewProps) {
           name: data.name,
           sku: data.sku,
           description: data.description || '',
-          buy_price: data.buy_price,
-          sell_price: data.sell_price,
-          min_stock_level: data.min_stock_level,
+          buy_price: decimalToInput(data.buy_price),
+          sell_price: decimalToInput(data.sell_price),
+          min_stock_level: decimalToInput(data.min_stock_level),
         })
       }
     } catch (error) {
@@ -133,7 +134,7 @@ export default function ProductFormView({ productId }: ProductFormViewProps) {
   // Handle name change and auto-generate SKU
   const handleNameChange = (value: string) => {
     setFormData(prev => ({ ...prev, name: value }))
-    
+
     // Auto-generate SKU if current SKU is empty or matches auto-generated pattern
     if (!formData.sku || formData.sku.includes('-')) {
       const generatedSKU = generateSKU(value)
@@ -158,7 +159,7 @@ export default function ProductFormView({ productId }: ProductFormViewProps) {
 
     // Check SKU uniqueness
     setSkuValidation({ isValid: null, isChecking: true, message: 'Checking...' })
-    
+
     try {
       const isUnique = await validateSKU(formattedSKU, productId)
       setSkuValidation({
@@ -175,14 +176,12 @@ export default function ProductFormView({ productId }: ProductFormViewProps) {
     }
   }
 
-  // Handle price validation
   const handlePriceChange = (field: 'buy_price' | 'sell_price', value: string) => {
-    const numValue = parseFloat(value) || 0
+    const numValue = inputToDecimal(value)
     setFormData(prev => ({ ...prev, [field]: numValue }))
 
-    // Validate sell price > buy price
-    if (field === 'sell_price' && formData.buy_price > 0) {
-      if (numValue <= formData.buy_price) {
+    if (field === 'sell_price' && decimalInputToNumber(formData.buy_price) > 0) {
+      if (decimalInputToNumber(numValue) <= decimalInputToNumber(formData.buy_price)) {
         setPriceValidation({
           isValid: false,
           message: 'Sell price must be greater than buy price'
@@ -190,7 +189,7 @@ export default function ProductFormView({ productId }: ProductFormViewProps) {
       } else {
         setPriceValidation({ isValid: true, message: '' })
       }
-    } else if (field === 'buy_price' && formData.sell_price > 0) {
+    } else if (field === 'buy_price' && decimalInputToNumber(formData.sell_price) > 0) {
       if (numValue >= formData.sell_price) {
         setPriceValidation({
           isValid: false,
@@ -333,14 +332,14 @@ export default function ProductFormView({ productId }: ProductFormViewProps) {
                     <Label htmlFor="name">
                       Product Name <span className="text-destructive">*</span>
                     </Label>
-                    <Input 
-                      id="name" 
-                      name="name" 
-                      placeholder="Enter product name" 
+                    <Input
+                      id="name"
+                      name="name"
+                      placeholder="Enter product name"
                       value={formData.name}
                       onChange={(e) => handleNameChange(e.target.value)}
-                      required 
-                      disabled={isSubmitting} 
+                      required
+                      disabled={isSubmitting}
                     />
                   </div>
 
@@ -366,13 +365,13 @@ export default function ProductFormView({ productId }: ProductFormViewProps) {
                       </Button>
                     </div>
                     <div className="relative">
-                      <Input 
-                        id="sku" 
-                        name="sku" 
-                        placeholder="Auto-generated or enter manually" 
+                      <Input
+                        id="sku"
+                        name="sku"
+                        placeholder="Auto-generated or enter manually"
                         value={formData.sku}
                         onChange={(e) => handleSKUChange(e.target.value)}
-                        required 
+                        required
                         disabled={isSubmitting}
                         className={skuValidation.isValid === false ? 'border-destructive' : ''}
                       />
@@ -421,14 +420,14 @@ export default function ProductFormView({ productId }: ProductFormViewProps) {
                   {/* Description */}
                   <div className="space-y-2">
                     <Label htmlFor="description">Description</Label>
-                    <Textarea 
-                      id="description" 
-                      name="description" 
-                      placeholder="Enter product description" 
+                    <Textarea
+                      id="description"
+                      name="description"
+                      placeholder="Enter product description"
                       value={formData.description}
                       onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
-                      disabled={isSubmitting} 
-                      rows={3} 
+                      disabled={isSubmitting}
+                      rows={3}
                     />
                   </div>
                 </CardContent>
@@ -448,16 +447,13 @@ export default function ProductFormView({ productId }: ProductFormViewProps) {
                       <Label htmlFor="buy_price">
                         Buy Price <span className="text-destructive">*</span>
                       </Label>
-                      <Input 
-                        id="buy_price" 
-                        name="buy_price" 
-                        type="number" 
-                        step="0.01" 
-                        min="0" 
+                      <Input
+                        id="buy_price"
+                        name="buy_price"
                         placeholder="0.00"
                         value={formData.buy_price}
                         onChange={(e) => handlePriceChange('buy_price', e.target.value)}
-                        required 
+                        required
                         disabled={isSubmitting}
                         className={!priceValidation.isValid ? 'border-destructive' : ''}
                       />
@@ -468,16 +464,13 @@ export default function ProductFormView({ productId }: ProductFormViewProps) {
                       <Label htmlFor="sell_price">
                         Sell Price <span className="text-destructive">*</span>
                       </Label>
-                      <Input 
-                        id="sell_price" 
-                        name="sell_price" 
-                        type="number" 
-                        step="0.01" 
-                        min="0" 
+                      <Input
+                        id="sell_price"
+                        name="sell_price"
                         placeholder="0.00"
                         value={formData.sell_price}
                         onChange={(e) => handlePriceChange('sell_price', e.target.value)}
-                        required 
+                        required
                         disabled={isSubmitting}
                         className={!priceValidation.isValid ? 'border-destructive' : ''}
                       />
@@ -495,16 +488,15 @@ export default function ProductFormView({ productId }: ProductFormViewProps) {
                     <Label htmlFor="min_stock_level">
                       Min Stock Level <span className="text-destructive">*</span>
                     </Label>
-                    <Input 
-                      id="min_stock_level" 
-                      name="min_stock_level" 
-                      type="number" 
-                      min="0" 
+                    <Input
+                      id="min_stock_level"
+                      name="min_stock_level"
+                      min="0"
                       placeholder="0"
                       value={formData.min_stock_level}
-                      onChange={(e) => setFormData(prev => ({ ...prev, min_stock_level: parseInt(e.target.value) || 0 }))}
-                      required 
-                      disabled={isSubmitting} 
+                      onChange={(e) => setFormData(prev => ({ ...prev, min_stock_level: inputToDecimal(e.target.value) }))}
+                      required
+                      disabled={isSubmitting}
                     />
                     <p className="text-xs text-muted-foreground">
                       Alert when stock falls below this level
@@ -523,9 +515,9 @@ export default function ProductFormView({ productId }: ProductFormViewProps) {
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <Button 
-                    type="submit" 
-                    className="w-full" 
+                  <Button
+                    type="submit"
+                    className="w-full"
                     disabled={isSubmitting || skuValidation.isValid === false || !priceValidation.isValid}
                   >
                     {isSubmitting
@@ -545,7 +537,7 @@ export default function ProductFormView({ productId }: ProductFormViewProps) {
                 </CardHeader>
                 <CardContent>
                   <p className="text-sm text-muted-foreground">
-                    Fields marked with <span className="text-destructive">*</span> are required. 
+                    Fields marked with <span className="text-destructive">*</span> are required.
                     SKU is auto-generated from product name but can be manually edited.
                   </p>
                   <div className="mt-4 space-y-2">

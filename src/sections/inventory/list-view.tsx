@@ -51,6 +51,7 @@ import type {
 } from '@/types/inventory'
 import type { Product } from '@/types/product'
 import type { SupplierOption } from '@/types/supplier'
+import { decimalToInput } from '@/lib/utils/number-formatter'
 
 export default function InventoryListView() {
   const [products, setProducts] = React.useState<Product[]>([])
@@ -167,7 +168,7 @@ export default function InventoryListView() {
     
     if (stock === 0) return 'Out of Stock'
     if (stock < minStock) return `${stock} (Low)`
-    return stock.toString()
+    return decimalToInput(stock) 
   }
 
   return (
@@ -290,7 +291,7 @@ export default function InventoryListView() {
                         </TableCell>
                         <TableCell>
                           <div className="flex items-center gap-1 text-sm">
-                            {product.min_stock_level}
+                            {decimalToInput(product.min_stock_level)}
                           </div>
                         </TableCell>
                         <TableCell>

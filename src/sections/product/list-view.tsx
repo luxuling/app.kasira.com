@@ -49,6 +49,7 @@ import { useConfirm } from '@/components/ui/confirm-dialog'
 import type { Product, ProductListFilters, ProductResponse } from '@/types/product'
 import type { SupplierOption } from '@/types/supplier'
 import { formatCurrency } from '@/lib/utils'
+import { decimalToInput } from '@/lib/utils/number-formatter'
 
 export default function ProductsView() {
   const { confirm } = useConfirm()
@@ -288,7 +289,7 @@ export default function ProductsView() {
                         </TableCell>
                         <TableCell>
                           <Badge variant={product.min_stock_level > 0 ? 'default' : 'secondary'}>
-                            {product.min_stock_level}
+                            {decimalToInput(product.min_stock_level)}
                           </Badge>
                         </TableCell>
                         <TableCell>

@@ -21,9 +21,9 @@ export interface ProductFormData {
   name: string
   sku: string
   description?: string
-  buy_price: number
-  sell_price: number
-  min_stock_level: number
+  buy_price: string; 
+  sell_price: string; 
+  min_stock_level: string; 
 }
 
 export interface ProductListFilters {

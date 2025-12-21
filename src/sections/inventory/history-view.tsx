@@ -34,6 +34,7 @@ import {
 import { toast } from 'sonner'
 import type { StockHistory, StockHistoryResponse } from '@/types/inventory'
 import { DateTimeDisplay } from '@/components/ui/date-time-display'
+import { decimalToInput } from '@/lib/utils/number-formatter'
 
 interface StockHistoryViewProps {
   productId: string
@@ -156,33 +157,23 @@ export default function StockHistoryView({ productId }: StockHistoryViewProps) {
                       <TableRow key={record.id}>
                         <TableCell>
                           <DateTimeDisplay date={record.created_at} />
-                          {/* <div className="flex items-center gap-2"> */}
-                          {/*
-                        <Calendar className="h-4 w-4 text-muted-foreground" /> */}
-                          {/* <div> */}
-                          {/* <div className="font-medium"> */}
-                          {/* {record.created_at} */}
-                          {/* </div> */}
-                          {/* </div> */}
-                          {/*
-                      </div> */}
                         </TableCell>
                         <TableCell>
                           {getMovementBadge(record.quantity_before, record.quantity_after)}
                         </TableCell>
                         <TableCell>
                           <div className="font-medium">
-                            {record.quantity_before}
+                            {decimalToInput(record.quantity_before)}
                           </div>
                         </TableCell>
                         <TableCell>
                           <div className="font-medium">
-                            {record.quantity_after}
+                            {decimalToInput(record.quantity_after)}
                           </div>
                         </TableCell>
                         <TableCell>
                           <div className="text-sm">
-                            {record.quantity_change}
+                            {decimalToInput(record.quantity_change)}
                           </div>
                         </TableCell>
                         <TableCell>

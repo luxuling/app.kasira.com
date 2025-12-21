@@ -10,6 +10,7 @@ import type {
   InventoryRPCResponse
 } from '@/types/inventory'
 import type { Product } from '@/types/product'
+import { decimalInputToNumber } from './utils/number-formatter'
 
 export const inventoryActions = {
   async fetchInventory(filters?: InventoryListFilters): Promise<InventoryResponse> {
@@ -107,7 +108,7 @@ export const inventoryActions = {
         .insert([{
           product_id: adjustmentData.product_id,
           adjustment_type: adjustmentData.adjustment_type,
-          quantity: adjustmentData.quantity,
+          quantity: decimalInputToNumber(adjustmentData.quantity),
           reason: adjustmentData.reason.trim(),
           notes: adjustmentData.notes?.trim() || null,
           created_by: user.id
