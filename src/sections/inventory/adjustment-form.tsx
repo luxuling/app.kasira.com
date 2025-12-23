@@ -132,9 +132,9 @@ export default function StockAdjustmentForm() {
       title: `Confirm Stock ${formData.adjustment_type === 'in' ? 'In' : 'Out'}?`,
       description: `This action will adjust stock for: ${selectedProduct?.name || 'Unknown Product'}.
         
-Current Stock: ${selectedProduct?.current_stock || 0}
+Current Stock: ${selectedProduct?.current_stock}
 New Stock: ${formData.adjustment_type === 'in' 
-  ? (selectedProduct?.current_stock || 0) + formData.quantity
+  ? (selectedProduct?.current_stock || 0) + decimalInputToNumber(formData.quantity) 
   : Math.max(0, (selectedProduct?.current_stock || 0) - decimalInputToNumber(formData.quantity))
 }
 
