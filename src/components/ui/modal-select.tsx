@@ -61,14 +61,12 @@ export function ModalSelect({
     triggerOnce: false,
   })
 
-  // Load more when last item is visible
   React.useEffect(() => {
     if (inView && hasNextPage && !loading && onLoadMore) {
       onLoadMore()
     }
   }, [inView, hasNextPage, loading, onLoadMore])
 
-  // Filter options based on search query
   const filteredOptions = React.useMemo(() => {
     if (!searchQuery.trim()) return options
 
@@ -80,26 +78,22 @@ export function ModalSelect({
     )
   }, [options, searchQuery])
 
-  // Get selected option
   const selectedOption = React.useMemo(() => {
     if (!value) return null
     return options.find(option => option.id === value)
   }, [value, options])
 
-  // Handle option selection
   const handleSelect = (option: SelectOption) => {
     onValueChange(option.id)
     setOpen(false)
     setSearchQuery('')
   }
 
-  // Handle clear selection
   const handleClear = () => {
     onValueChange('')
     setSearchQuery('')
   }
 
-  // Reset search when dialog closes
   const handleOpenChange = (isOpen: boolean) => {
     setOpen(isOpen)
     if (!isOpen) {
@@ -150,7 +144,6 @@ export function ModalSelect({
             />
           </div>
 
-          {/* Options List */}
           <div className="max-h-60 overflow-y-auto space-y-1">
             {loading && filteredOptions.length === 0 ? (
               <div className="flex items-center justify-center py-8">

@@ -67,7 +67,6 @@ export default function ProductFormView({ productId }: ProductFormViewProps) {
     message: ''
   })
 
-  // Fetch suppliers with pagination
   const fetchSuppliers = React.useCallback(async (page: number = 1, append: boolean = false) => {
     try {
       setSuppliersLoading(true)
@@ -87,7 +86,6 @@ export default function ProductFormView({ productId }: ProductFormViewProps) {
     }
   }, [])
 
-  // Load more suppliers for infinite scroll
   const loadMoreSuppliers = React.useCallback(() => {
     if (suppliersLoading || !hasMoreSuppliers) return
     const nextPage = supplierPage + 1
@@ -95,7 +93,6 @@ export default function ProductFormView({ productId }: ProductFormViewProps) {
     fetchSuppliers(nextPage, true)
   }, [supplierPage, suppliersLoading, hasMoreSuppliers, fetchSuppliers])
 
-  // Fetch product data in edit mode
   const fetchProduct = React.useCallback(async () => {
     if (!isEditMode) return
 
@@ -131,11 +128,9 @@ export default function ProductFormView({ productId }: ProductFormViewProps) {
     fetchProduct()
   }, [fetchSuppliers, fetchProduct])
 
-  // Handle name change and auto-generate SKU
   const handleNameChange = (value: string) => {
     setFormData(prev => ({ ...prev, name: value }))
 
-    // Auto-generate SKU if current SKU is empty or matches auto-generated pattern
     if (!formData.sku || formData.sku.includes('-')) {
       const generatedSKU = generateSKU(value)
       setFormData(prev => ({ ...prev, sku: generatedSKU }))
@@ -143,7 +138,6 @@ export default function ProductFormView({ productId }: ProductFormViewProps) {
     }
   }
 
-  // Handle SKU change with validation
   const handleSKUChange = async (value: string) => {
     const formattedSKU = formatSKU(value)
     setFormData(prev => ({ ...prev, sku: formattedSKU }))
@@ -157,7 +151,6 @@ export default function ProductFormView({ productId }: ProductFormViewProps) {
       return
     }
 
-    // Check SKU uniqueness
     setSkuValidation({ isValid: null, isChecking: true, message: 'Checking...' })
 
     try {
@@ -201,11 +194,9 @@ export default function ProductFormView({ productId }: ProductFormViewProps) {
     }
   }
 
-  // Handle form submission
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
 
-    // Validation
     if (!formData.name.trim()) {
       toast.error('Validation Error', {
         description: 'Product name is required',
@@ -245,7 +236,6 @@ export default function ProductFormView({ productId }: ProductFormViewProps) {
       setIsSubmitting(true)
 
       if (isEditMode) {
-        // Update existing product
         const { error } = await productActions.updateProduct(productId!, formData)
 
         if (error) throw error
@@ -254,7 +244,6 @@ export default function ProductFormView({ productId }: ProductFormViewProps) {
           description: 'The product has been successfully updated.',
         })
       } else {
-        // Create new product
         const { error } = await productActions.createProduct(formData)
 
         if (error) throw error
@@ -327,7 +316,6 @@ export default function ProductFormView({ productId }: ProductFormViewProps) {
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  {/* Product Name */}
                   <div className="space-y-2">
                     <Label htmlFor="name">
                       Product Name <span className="text-destructive">*</span>
@@ -343,7 +331,6 @@ export default function ProductFormView({ productId }: ProductFormViewProps) {
                     />
                   </div>
 
-                  {/* SKU */}
                   <div className="space-y-2">
                     <div className="flex items-center gap-2">
                       <Label htmlFor="sku">
@@ -398,7 +385,6 @@ export default function ProductFormView({ productId }: ProductFormViewProps) {
                     )}
                   </div>
 
-                  {/* Supplier */}
                   <div className="space-y-2">
                     <Label htmlFor="supplier_id">
                       Supplier <span className="text-destructive">*</span>
@@ -417,7 +403,6 @@ export default function ProductFormView({ productId }: ProductFormViewProps) {
                     />
                   </div>
 
-                  {/* Description */}
                   <div className="space-y-2">
                     <Label htmlFor="description">Description</Label>
                     <Textarea
@@ -459,7 +444,6 @@ export default function ProductFormView({ productId }: ProductFormViewProps) {
                       />
                     </div>
 
-                    {/* Sell Price */}
                     <div className="space-y-2">
                       <Label htmlFor="sell_price">
                         Sell Price <span className="text-destructive">*</span>
@@ -483,7 +467,6 @@ export default function ProductFormView({ productId }: ProductFormViewProps) {
                     </p>
                   )}
 
-                  {/* Min Stock Level */}
                   <div className="space-y-2">
                     <Label htmlFor="min_stock_level">
                       Min Stock Level <span className="text-destructive">*</span>

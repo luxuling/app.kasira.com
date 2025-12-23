@@ -52,6 +52,7 @@ import type {
 import type { Product } from '@/types/product'
 import type { SupplierOption } from '@/types/supplier'
 import { decimalToInput } from '@/lib/utils/number-formatter'
+import { useDebounce } from '@/hooks/use-debounce'
 
 export default function InventoryListView() {
   const [products, setProducts] = React.useState<Product[]>([])
@@ -61,6 +62,7 @@ export default function InventoryListView() {
   const [hasMoreSuppliers, setHasMoreSuppliers] = React.useState(true)
   const [supplierPage, setSupplierPage] = React.useState(1)
   const [loading, setLoading] = React.useState(true)
+  const [inputSearch, setInputSearch] = React.useState('')
   const [filters, setFilters] = React.useState<InventoryListFilters>({
     search: '',
     stock_status: 'all',
@@ -69,6 +71,7 @@ export default function InventoryListView() {
     per_page: 10
   })
   const [currentPage, setCurrentPage] = React.useState(1)
+  const searchDebounce = useDebounce(inputSearch, 800)
 
   const fetchInventory = React.useCallback(async (page?: number) => {
     try {
@@ -171,6 +174,13 @@ export default function InventoryListView() {
     return decimalToInput(stock) 
   }
 
+  React.useEffect(() => {
+    setFilters((prev) => ({
+      ...prev,
+      search: searchDebounce
+    }))
+  }, [searchDebounce])
+
   return (
     <PageContainer>
       <PageHeader>
@@ -200,8 +210,8 @@ export default function InventoryListView() {
                   <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                   <Input 
                     placeholder="Search products..." 
-                    value={filters.search || ''} 
-                    onChange={(e) => handleFilterChange('search', e.target.value)}
+value={inputSearch} onChange={(e) =>
+                    setInputSearch(e.target.value)}
                     className="pl-9"
                   />
                 </div>

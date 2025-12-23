@@ -48,31 +48,34 @@ import {
 import { toast } from 'sonner'
 import { useConfirm } from '@/components/ui/confirm-dialog'
 import type { Supplier, SupplierListFilters, SupplierResponse } from '@/types/supplier'
+import { useDebounce } from '@/hooks/use-debounce'
 
 export default function SuppliersView() {
   const { confirm } = useConfirm()
   const [suppliers, setSuppliers] = React.useState<Supplier[]>([])
   const [pagination, setPagination] = React.useState<SupplierResponse['pagination'] | null>(null)
   const [loading, setLoading] = React.useState(true)
+  const [inputSearch, setInputSearch] = React.useState('')
   const [filters, setFilters] = React.useState<SupplierListFilters>({
     search: '',
     page: 1,
     per_page: 10
   })
   const [currentPage, setCurrentPage] = React.useState(1)
+  const searchDebounce = useDebounce(inputSearch, 800)
 
   const fetchSuppliers = React.useCallback(async (page?: number) => {
     try {
       setLoading(true)
       const pageNum = page || filters.page || 1
       const updatedFilters = { ...filters, page: pageNum }
-      
+
       const { data, pagination: pagData, error } = await supplierActions.fetchSuppliers(updatedFilters)
 
       if (error) throw error
       setSuppliers(data || [])
       setPagination(pagData)
-      
+
       if (page !== undefined) {
         setFilters(prev => ({ ...prev, page }))
         setCurrentPage(pageNum)
@@ -85,6 +88,13 @@ export default function SuppliersView() {
       setLoading(false)
     }
   }, [filters])
+
+  React.useEffect(() => {
+    setFilters((prev) => ({
+      ...prev,
+      search: searchDebounce
+    }))
+  }, [searchDebounce])
 
   React.useEffect(() => {
     fetchSuppliers()
@@ -103,15 +113,15 @@ export default function SuppliersView() {
 
     try {
       const { error } = await supplierActions.deleteSupplier(id)
-      
+
       if (error) throw error
-      
+
       toast.success('Supplier deleted', {
         description: `"${supplierName}" has been permanently deleted.`,
       })
-      
+
       await fetchSuppliers(currentPage)
-      
+
       if (pagination && suppliers.length === 1 && currentPage > 1) {
         await fetchSuppliers(currentPage - 1)
       }
@@ -121,13 +131,6 @@ export default function SuppliersView() {
         description: error instanceof Error ? error.message : 'Unknown error',
       })
     }
-  }
-
-  const handleFilterChange = async (key: keyof SupplierListFilters, value: string) => {
-    const updatedFilters = { ...filters, [key]: value, page: 1 }
-    setFilters(updatedFilters)
-    setCurrentPage(1)
-    await fetchSuppliers(1)
   }
 
   return (
@@ -156,10 +159,8 @@ export default function SuppliersView() {
             <div className="mb-4">
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  placeholder="Search suppliers..."
-                  value={filters.search || ''}
-                  onChange={(e) => handleFilterChange('search', e.target.value)}
+                <Input placeholder="Search suppliers..." value={inputSearch} onChange={(e) =>
+                  setInputSearch(e.target.value)}
                   className="pl-9"
                 />
               </div>
@@ -211,9 +212,7 @@ export default function SuppliersView() {
                               <DropdownMenuLabel>Actions</DropdownMenuLabel>
                               <DropdownMenuSeparator />
                               <DropdownMenuItem asChild>
-                                <Link
-                                  href={routes.suppliers.detail(supplier.id)}
-                                >
+                                <Link href={routes.suppliers.detail(supplier.id)}>
                                   <Eye className="mr-2 h-4 w-4" />
                                   View
                                 </Link>
@@ -225,9 +224,8 @@ export default function SuppliersView() {
                                 </Link>
                               </DropdownMenuItem>
                               <DropdownMenuSeparator />
-                              <DropdownMenuItem
-                                className="text-destructive"
-                                onClick={() => handleDelete(supplier.id, supplier.name)}
+                              <DropdownMenuItem className="text-destructive" onClick={() => handleDelete(supplier.id,
+                                supplier.name)}
                               >
                                 <Trash2 className="mr-2 h-4 w-4" />
                                 Delete
@@ -250,10 +248,7 @@ export default function SuppliersView() {
                   {pagination.total} suppliers
                 </div>
                 <div className="flex items-center gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => fetchSuppliers(currentPage - 1)}
+                  <Button variant="outline" size="sm" onClick={() => fetchSuppliers(currentPage - 1)}
                     disabled={!pagination.hasPrevPage}
                   >
                     <ChevronLeft className="h-4 w-4 mr-1" />
@@ -262,10 +257,7 @@ export default function SuppliersView() {
                   <div className="text-sm">
                     Page {pagination.currentPage} of {pagination.totalPages}
                   </div>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => fetchSuppliers(currentPage + 1)}
+                  <Button variant="outline" size="sm" onClick={() => fetchSuppliers(currentPage + 1)}
                     disabled={!pagination.hasNextPage}
                   >
                     Next

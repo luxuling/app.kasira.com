@@ -33,14 +33,14 @@ import {
 import { ModalSelect } from '@/components/ui/modal-select'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
-import { 
-  MoreHorizontal, 
-  Plus, 
-  Search, 
-  Pencil, 
-  Trash2, 
-  Eye, 
-  ChevronLeft, 
+import {
+  MoreHorizontal,
+  Plus,
+  Search,
+  Pencil,
+  Trash2,
+  Eye,
+  ChevronLeft,
   ChevronRight,
   Package,
 } from 'lucide-react'
@@ -50,6 +50,7 @@ import type { Product, ProductListFilters, ProductResponse } from '@/types/produ
 import type { SupplierOption } from '@/types/supplier'
 import { formatCurrency } from '@/lib/utils'
 import { decimalToInput } from '@/lib/utils/number-formatter'
+import { useDebounce } from '@/hooks/use-debounce'
 
 export default function ProductsView() {
   const { confirm } = useConfirm()
@@ -60,6 +61,7 @@ export default function ProductsView() {
   const [hasMoreSuppliers, setHasMoreSuppliers] = React.useState(true)
   const [supplierPage, setSupplierPage] = React.useState(1)
   const [loading, setLoading] = React.useState(true)
+  const [inputSearch, setInputSearch] = React.useState('')
   const [filters, setFilters] = React.useState<ProductListFilters>({
     search: '',
     supplier_id: '',
@@ -67,20 +69,20 @@ export default function ProductsView() {
     per_page: 10
   })
   const [currentPage, setCurrentPage] = React.useState(1)
+  const searchDebounce = useDebounce(inputSearch, 800)
 
-  // Fetch products
   const fetchProducts = React.useCallback(async (page?: number) => {
     try {
       setLoading(true)
       const pageNum = page || filters.page || 1
       const updatedFilters = { ...filters, page: pageNum }
-      
+
       const { data, pagination: pagData, error } = await productActions.fetchProducts(updatedFilters)
 
       if (error) throw error
       setProducts(data || [])
       setPagination(pagData)
-      
+
       if (page !== undefined) {
         setFilters(prev => ({ ...prev, page }))
         setCurrentPage(pageNum)
@@ -94,18 +96,17 @@ export default function ProductsView() {
     }
   }, [filters])
 
-  // Fetch suppliers with pagination
   const fetchSuppliers = React.useCallback(async (page: number = 1, append: boolean = false) => {
     try {
       setSuppliersLoading(true)
       const { data, hasMore } = await supplierActions.searchSuppliersForProducts('', page, 10)
-      
+
       if (append) {
         setSuppliers(prev => [...prev, ...data])
       } else {
         setSuppliers(data)
       }
-      
+
       setHasMoreSuppliers(hasMore)
     } catch (error) {
       console.error('Error fetching suppliers:', error)
@@ -114,7 +115,6 @@ export default function ProductsView() {
     }
   }, [])
 
-  // Load more suppliers for infinite scroll
   const loadMoreSuppliers = React.useCallback(() => {
     if (suppliersLoading || !hasMoreSuppliers) return
     const nextPage = supplierPage + 1
@@ -129,11 +129,11 @@ export default function ProductsView() {
     fetchSuppliers()
   }, [fetchProducts, fetchSuppliers])
 
-  // Handle delete
   const handleDelete = async (id: string, productName: string) => {
     const confirmed = await confirm({
       title: 'Delete Product?',
-      description: `This will permanently delete "${productName}" and all its stock history. This action cannot be undone.`,
+      description: `This will permanently delete "${productName}" and all its stock history. This action cannot be
+        undone.`,
       confirmText: 'Delete',
       cancelText: 'Cancel',
       variant: 'destructive',
@@ -143,17 +143,15 @@ export default function ProductsView() {
 
     try {
       const { error } = await productActions.deleteProduct(id)
-      
+
       if (error) throw error
-      
+
       toast.success('Product deleted', {
         description: `"${productName}" has been permanently deleted.`,
       })
-      
-      // Refetch products after deletion - stay on current page if possible
+
       await fetchProducts(currentPage)
-      
-      // If current page is now empty and not the first page, go to previous page
+
       if (pagination && products.length === 1 && currentPage > 1) {
         await fetchProducts(currentPage - 1)
       }
@@ -165,7 +163,6 @@ export default function ProductsView() {
     }
   }
 
-  // Handle filter changes
   const handleFilterChange = async (key: keyof ProductListFilters, value: string) => {
     const updatedFilters = { ...filters, [key]: value, page: 1 } // Reset to page 1 when filters change
     setFilters(updatedFilters)
@@ -174,6 +171,12 @@ export default function ProductsView() {
   }
 
 
+  React.useEffect(() => {
+    setFilters((prev) => ({
+      ...prev,
+      search: searchDebounce
+    }))
+  }, [searchDebounce])
 
   return (
     <PageContainer>
@@ -203,16 +206,13 @@ export default function ProductsView() {
               <div className="flex gap-3">
                 <div className="relative">
                   <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                  <Input 
-                    placeholder="Search products..." 
-                    value={filters.search || ''} 
-                    onChange={(e) => handleFilterChange('search', e.target.value)}
+                  <Input placeholder="Search products..." value={inputSearch} onChange={(e) =>
+                    setInputSearch(e.target.value)}
                     className="pl-9"
                   />
                 </div>
-                <ModalSelect
-                  value={filters.supplier_id || ''} 
-                  onValueChange={(value) => handleFilterChange('supplier_id', value || '')}
+                <ModalSelect value={filters.supplier_id || ''} onValueChange={(value) =>
+                  handleFilterChange('supplier_id', value || '')}
                   options={[
                     { id: '', name: 'All Suppliers' },
                     ...suppliers
@@ -316,9 +316,8 @@ export default function ProductsView() {
                                 </Link>
                               </DropdownMenuItem>
                               <DropdownMenuSeparator />
-                              <DropdownMenuItem 
-                                className="text-destructive" 
-                                onClick={() => handleDelete(product.id, product.name)}
+                              <DropdownMenuItem className="text-destructive" onClick={() => handleDelete(product.id,
+                                product.name)}
                               >
                                 <Trash2 className="mr-2 h-4 w-4" />
                                 Delete
@@ -342,10 +341,7 @@ export default function ProductsView() {
                   {pagination.total} products
                 </div>
                 <div className="flex items-center gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => fetchProducts(currentPage - 1)}
+                  <Button variant="outline" size="sm" onClick={() => fetchProducts(currentPage - 1)}
                     disabled={!pagination.hasPrevPage}
                   >
                     <ChevronLeft className="h-4 w-4 mr-1" />
@@ -354,10 +350,7 @@ export default function ProductsView() {
                   <div className="text-sm">
                     Page {pagination.currentPage} of {pagination.totalPages}
                   </div>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => fetchProducts(currentPage + 1)}
+                  <Button variant="outline" size="sm" onClick={() => fetchProducts(currentPage + 1)}
                     disabled={!pagination.hasNextPage}
                   >
                     Next
