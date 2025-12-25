@@ -99,7 +99,7 @@ export default function StockHistoryView({ productId }: StockHistoryViewProps) {
       <PageHeader>
         <div className="flex items-center gap-4">
           <Button variant="ghost" size="icon" asChild>
-            <Link href={routes.inventory.list}>
+            <Link href={routes.management.inventory.list}>
               <ArrowLeft className="h-4 w-4" />
             </Link>
           </Button>
@@ -227,13 +227,13 @@ export default function StockHistoryView({ productId }: StockHistoryViewProps) {
 
               <div className="flex gap-3 justify-center">
                 <Button variant="outline" asChild>
-                  <Link href={routes.inventory.list}>
+                  <Link href={routes.management.inventory.list}>
                     <ArrowLeft className="mr-2 h-4 w-4" />
                     Back to Inventory
                   </Link>
                 </Button>
                 <Button asChild>
-                  <Link href={routes.inventory.adjustment}>
+                  <Link href={routes.management.inventory.adjustment}>
                     Create New Adjustment
                   </Link>
                 </Button>
