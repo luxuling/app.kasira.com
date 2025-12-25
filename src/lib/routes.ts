@@ -1,54 +1,51 @@
-// lib/routes.ts
-import { 
-  Home, 
-  Users, 
-  Package, 
+import {
+  Home,
+  Users,
+  Package,
   Warehouse,
-  type LucideIcon 
-} from 'lucide-react'
+  type LucideIcon,
+  LayoutTemplate,
+  MonitorDot,
+  ReceiptText,
+} from 'lucide-react';
 
 export type RouteConfig = {
-  path: string
-  label: string
-  icon?: LucideIcon
-  description?: string
-  children?: RouteConfig[]
-}
+  path: string;
+  label: string;
+  icon?: LucideIcon;
+  description?: string;
+  children?: RouteConfig[];
+};
 
 export const routes = {
-  // Auth routes
   auth: {
     login: '/auth/login',
   },
-  
-  // Main routes
   dashboard: '/dashboard',
-  
-  // Supplier routes
-  suppliers: {
-    list: '/dashboard/suppliers',
-    create: '/dashboard/suppliers/create',
-    edit: (id: string) => `/dashboard/suppliers/${id}/edit`,
-    detail: (id: string) => `/dashboard/suppliers/${id}`,
+  pos: '/dashboard/pos',
+  transaction: '/dashboard/transaction',
+  management: {
+    root: '/dashboard/management',
+    suppliers: {
+      list: '/dashboard/management/suppliers',
+      create: '/dashboard/management/suppliers/create',
+      edit: (id: string) => `/dashboard/management/suppliers/${id}/edit`,
+      detail: (id: string) => `/dashboard/management/suppliers/${id}`,
+    },
+    products: {
+      list: '/dashboard/management/products',
+      create: '/dashboard/management/products/create',
+      edit: (id: string) => `/dashboard/management/products/${id}/edit`,
+      detail: (id: string) => `/dashboard/management/products/${id}`,
+    },
+    inventory: {
+      list: '/dashboard/management/inventory',
+      history: (id: string) => `/dashboard/management/inventory/${id}`,
+      adjustment: '/dashboard/management/inventory/adjustment',
+    },
   },
-  
-  // Product routes
-  products: {
-    list: '/dashboard/products',
-    create: '/dashboard/products/create',
-    edit: (id: string) => `/dashboard/products/${id}/edit`,
-    detail: (id: string) => `/dashboard/products/${id}`,
-  },
-  
-  // Inventory routes
-  inventory: {
-    list: '/dashboard/inventory',
-    history: (id: string) => `/dashboard/inventory/${id}`,
-    adjustment: '/dashboard/inventory/adjustment',
-  },
-} as const
+} as const;
 
-// Navigation items for sidebar/menu
 export const navigationItems: RouteConfig[] = [
   {
     path: routes.dashboard,
@@ -57,54 +54,64 @@ export const navigationItems: RouteConfig[] = [
     description: 'Overview and statistics',
   },
   {
-    path: routes.suppliers.list,
-    label: 'Suppliers',
-    icon: Users,
-    description: 'Manage suppliers',
+    path: routes.pos,
+    label: 'POS',
+    icon: MonitorDot,
+    description: 'POS',
   },
   {
-    path: routes.products.list,
-    label: 'Products',
-    icon: Package,
-    description: 'Manage products and pricing',
+    path: routes.transaction,
+    label: 'Transaction',
+    icon: ReceiptText,
+    description: 'Transaction',
   },
   {
-    path: routes.inventory.list,
-    label: 'Inventory',
-    icon: Warehouse,
-    description: 'Stock management and adjustments',
+    path: routes.management.root,
+    label: 'Management',
+    icon: LayoutTemplate,
+    children: [
+      {
+        path: routes.management.suppliers.list,
+        label: 'Suppliers',
+        icon: Users,
+        description: 'Manage suppliers',
+      },
+      {
+        path: routes.management.products.list,
+        label: 'Products',
+        icon: Package,
+        description: 'Manage products and pricing',
+      },
+      {
+        path: routes.management.inventory.list,
+        label: 'Inventory',
+        icon: Warehouse,
+        description: 'Stock management and adjustments',
+      },
+    ],
   },
-]
+];
 
-// Public routes (no auth required)
-export const publicRoutes = [
-  routes.auth.login,
-]
+export const publicRoutes = [routes.auth.login];
 
-// Protected routes (auth required)
-export const protectedRoutes = [
-  routes.dashboard,
-  '/dashboard',
-]
+export const protectedRoutes = [routes.dashboard, '/dashboard'];
 
-// Helper function to check if route is public
 export const isPublicRoute = (pathname: string): boolean => {
-  return publicRoutes.some(route => pathname.startsWith(route))
-}
+  return publicRoutes.some((route) => pathname.startsWith(route));
+};
 
-// Helper function to check if route is protected
 export const isProtectedRoute = (pathname: string): boolean => {
-  return pathname.startsWith('/dashboard')
-}
+  return pathname.startsWith('/dashboard');
+};
 
 // Breadcrumb labels for custom naming
 export const breadcrumbLabels: Record<string, string> = {
   '/dashboard': 'Dashboard',
-  '/dashboard/suppliers': 'Suppliers',
-  '/dashboard/suppliers/create': 'Create Supplier',
-  '/dashboard/products': 'Products',
-  '/dashboard/products/create': 'Create Product',
-  '/dashboard/inventory': 'Inventory',
-  '/dashboard/inventory/adjustment': 'Stock Adjustment',
+  '/dashboard/management/suppliers': 'Suppliers',
+  '/dashboard/management/suppliers/create': 'Create Supplier',
+  '/dashboard/management/products': 'Products',
+  '/dashboard/management/products/create': 'Create Product',
+  '/dashboard/management/inventory': 'Inventory',
+  '/dashboard/management/inventory/adjustment': 'Stock Adjustment',
   '/auth/login': 'Sign In',
-}
+};

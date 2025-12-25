@@ -185,7 +185,7 @@ export default function ProductsView() {
           Products
         </PageTitle>
         <Button asChild>
-          <Link href={routes.products.create}>
+          <Link href={routes.management.products.create}>
             <Plus className="mr-2 h-4 w-4" />
             Add Product
           </Link>
@@ -304,13 +304,13 @@ export default function ProductsView() {
                               <DropdownMenuLabel>Actions</DropdownMenuLabel>
                               <DropdownMenuSeparator />
                               <DropdownMenuItem asChild>
-                                <Link href={routes.products.detail(product.id)}>
+                                <Link href={routes.management.products.detail(product.id)}>
                                   <Eye className="mr-2 h-4 w-4" />
                                   View
                                 </Link>
                               </DropdownMenuItem>
                               <DropdownMenuItem asChild>
-                                <Link href={routes.products.edit(product.id)}>
+                                <Link href={routes.management.products.edit(product.id)}>
                                   <Pencil className="mr-2 h-4 w-4" />
                                   Edit
                                 </Link>

@@ -117,7 +117,7 @@ export default function ProductFormView({ productId }: ProductFormViewProps) {
       toast.error('Failed to load product', {
         description: error instanceof Error ? error.message : 'Unknown error',
       })
-      router.push(routes.products.list)
+      router.push(routes.management.products.list)
     } finally {
       setIsLoading(false)
     }
@@ -253,7 +253,7 @@ export default function ProductFormView({ productId }: ProductFormViewProps) {
         })
       }
 
-      router.push(routes.products.list)
+      router.push(routes.management.products.list)
     } catch (error) {
       toast.error(isEditMode ? 'Failed to update product' : 'Failed to create product', {
         description: error instanceof Error ? error.message : 'Unknown error',
@@ -269,7 +269,7 @@ export default function ProductFormView({ productId }: ProductFormViewProps) {
         <PageHeader>
           <div className="flex items-center gap-4">
             <Button variant="ghost" size="icon" asChild>
-              <Link href={routes.products.list}>
+              <Link href={routes.management.products.list}>
                 <ArrowLeft className="h-4 w-4" />
               </Link>
             </Button>
@@ -293,7 +293,7 @@ export default function ProductFormView({ productId }: ProductFormViewProps) {
       <PageHeader>
         <div className="flex items-center gap-4">
           <Button variant="ghost" size="icon" asChild>
-            <Link href={routes.products.list}>
+            <Link href={routes.management.products.list}>
               <ArrowLeft className="h-4 w-4" />
             </Link>
           </Button>
@@ -509,7 +509,7 @@ export default function ProductFormView({ productId }: ProductFormViewProps) {
                     }
                   </Button>
                   <Button type="button" variant="outline" className="w-full" asChild disabled={isSubmitting}>
-                    <Link href={routes.products.list}>Cancel</Link>
+                    <Link href={routes.management.products.list}>Cancel</Link>
                   </Button>
                 </CardContent>
               </Card>

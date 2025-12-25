@@ -188,7 +188,7 @@ export default function InventoryListView() {
           Inventory
         </PageTitle>
         <Button asChild>
-          <Link href={routes.inventory.adjustment}>
+          <Link href={routes.management.inventory.adjustment}>
             <Plus className="mr-2 h-4 w-4" />
             Stock Adjustment
           </Link>
@@ -318,7 +318,7 @@ value={inputSearch} onChange={(e) =>
                               <DropdownMenuLabel>Actions</DropdownMenuLabel>
                               <DropdownMenuSeparator />
                               <DropdownMenuItem asChild>
-                                <Link href={routes.inventory.history(product.id)}>
+                                <Link href={routes.management.inventory.history(product.id)}>
                                   <Eye className="mr-2 h-4 w-4" />
                                   View History
                                 </Link>
