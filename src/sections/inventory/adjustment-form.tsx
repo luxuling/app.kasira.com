@@ -33,16 +33,13 @@ import {
   decimalInputToNumber,
   inputToDecimal,
 } from '@/lib/utils/number-formatter';
+import { ProductSelectDialog } from '@/components/server-select/select-product';
 
 export default function StockAdjustmentForm() {
   const router = useRouter();
   const { confirm } = useConfirm();
 
   const [isSubmitting, setIsSubmitting] = React.useState(false);
-  const [productLoading, setProductLoading] = React.useState(false);
-  const [hasMoreProducts, setHasMoreProducts] = React.useState(true);
-  const [productPage, setProductPage] = React.useState(1);
-  const [products, setProducts] = React.useState<Product[]>([]);
   const [formData, setFormData] = React.useState<StockAdjustmentForm>({
     product_id: '',
     adjustment_type: 'in',
@@ -53,40 +50,6 @@ export default function StockAdjustmentForm() {
   const [selectedProduct, setSelectedProduct] = React.useState<Product | null>(
     null
   );
-
-  const fetchProducts = React.useCallback(
-    async (page: number = 1, append: boolean = false) => {
-      try {
-        setProductLoading(true);
-        const { data, pagination } = await inventoryActions.fetchInventory({
-          stock_status: 'all',
-          page: page,
-          per_page: 0,
-        });
-        if (data && pagination) {
-          if (append) {
-            setProducts((prev) => [...prev, ...data]);
-          } else {
-            setProducts(data);
-          }
-
-          setHasMoreProducts(pagination.hasNextPage);
-        }
-      } catch (error) {
-        console.error('Error fetching products:', error);
-      } finally {
-        setProductLoading(false);
-      }
-    },
-    []
-  );
-
-  const loadMoreProducts = React.useCallback(() => {
-    if (productLoading || !hasMoreProducts) return;
-    const nextPage = productPage + 1;
-    setProductPage(nextPage);
-    fetchProducts(nextPage, true);
-  }, [productPage, productLoading, hasMoreProducts, fetchProducts]);
 
   const fetchSelectedProduct = React.useCallback(async (productId: string) => {
     if (!productId) {
@@ -115,10 +78,6 @@ export default function StockAdjustmentForm() {
       console.error('Error fetching product:', error);
     }
   }, []);
-
-  React.useEffect(() => {
-    fetchProducts();
-  }, [fetchProducts]);
 
   React.useEffect(() => {
     if (formData.product_id) {
@@ -259,22 +218,14 @@ New Stock: ${
                     <Label htmlFor="product_id">
                       Product <span className="text-destructive">*</span>
                     </Label>
-                    <ModalSelect
-                      value={formData.product_id}
-                      onValueChange={(value) =>
-                        setFormData((prev) => ({ ...prev, product_id: value }))
+                    <ProductSelectDialog
+                      onSelect={(value) =>
+                        setFormData((prev) => ({
+                          ...prev,
+                          product_id: value.id,
+                        }))
                       }
-                      options={products.map((product) => ({
-                        id: product.id,
-                        name: `${product.name} (${product.sku})`,
-                      }))}
-                      placeholder="Select a product"
-                      searchPlaceholder="Search products..."
-                      emptyMessage="No products found"
-                      loading={productLoading}
-                      onLoadMore={loadMoreProducts}
-                      hasNextPage={hasMoreProducts}
-                      disabled={isSubmitting}
+                      selectedProduct={selectedProduct}
                     />
                     {selectedProduct && (
                       <div className="bg-muted mt-2 rounded p-2 text-sm">
