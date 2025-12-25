@@ -60,7 +60,7 @@ export default function SupplierDetailView({ supplierId }: { supplierId: string 
         <PageHeader>
           <div className="flex items-center gap-4">
             <Button variant="ghost" size="icon" asChild>
-              <Link href={routes.suppliers.list}>
+              <Link href={routes.management.suppliers.list}>
                 <ArrowLeft className="h-4 w-4" />
               </Link>
             </Button>
@@ -86,7 +86,7 @@ export default function SupplierDetailView({ supplierId }: { supplierId: string 
         <PageHeader>
           <div className="flex items-center gap-4">
             <Button variant="ghost" size="icon" asChild>
-              <Link href={routes.suppliers.list}>
+              <Link href={routes.management.suppliers.list}>
                 <ArrowLeft className="h-4 w-4" />
               </Link>
             </Button>
@@ -105,7 +105,7 @@ export default function SupplierDetailView({ supplierId }: { supplierId: string 
                   The supplier you&apos;re looking for doesn&apos;t exist or has been deleted.
                 </p>
                 <Button asChild>
-                  <Link href={routes.suppliers.list}>
+                  <Link href={routes.management.suppliers.list}>
                     Back to Suppliers
                   </Link>
                 </Button>
@@ -122,7 +122,7 @@ export default function SupplierDetailView({ supplierId }: { supplierId: string 
       <PageHeader>
         <div className="flex items-center gap-4">
           <Button variant="ghost" size="icon" asChild>
-            <Link href={routes.suppliers.list}>
+            <Link href={routes.management.suppliers.list}>
               <ArrowLeft className="h-4 w-4" />
             </Link>
           </Button>
@@ -215,13 +215,13 @@ export default function SupplierDetailView({ supplierId }: { supplierId: string 
               </CardHeader>
               <CardContent className="space-y-3">
                 <Button className="w-full" asChild>
-                  <Link href={routes.suppliers.edit(supplier.id)}>
+                  <Link href={routes.management.suppliers.edit(supplier.id)}>
                     <Edit className="mr-2 h-4 w-4" />
                     Edit Supplier
                   </Link>
                 </Button>
                 <Button variant="outline" className="w-full" asChild>
-                  <Link href={routes.suppliers.list}>
+                  <Link href={routes.management.suppliers.list}>
                     <ArrowLeft className="mr-2 h-4 w-4" />
                     Back to Suppliers
                   </Link>

@@ -61,7 +61,7 @@ export default function ProductDetailView({ productId }: { productId: string }) 
         <PageHeader>
           <div className="flex items-center gap-4">
             <Button variant="ghost" size="icon" asChild>
-              <Link href={routes.products.list}>
+              <Link href={routes.management.products.list}>
                 <ArrowLeft className="h-4 w-4" />
               </Link>
             </Button>
@@ -87,7 +87,7 @@ export default function ProductDetailView({ productId }: { productId: string }) 
         <PageHeader>
           <div className="flex items-center gap-4">
             <Button variant="ghost" size="icon" asChild>
-              <Link href={routes.products.list}>
+              <Link href={routes.management.products.list}>
                 <ArrowLeft className="h-4 w-4" />
               </Link>
             </Button>
@@ -106,7 +106,7 @@ export default function ProductDetailView({ productId }: { productId: string }) 
                   The product you&apos;re looking for doesn&apos;t exist or has been deleted.
                 </p>
                 <Button asChild>
-                  <Link href={routes.products.list}>
+                  <Link href={routes.management.products.list}>
                     Back to Products
                   </Link>
                 </Button>
@@ -129,7 +129,7 @@ export default function ProductDetailView({ productId }: { productId: string }) 
       <PageHeader>
         <div className="flex items-center gap-4">
           <Button variant="ghost" size="icon" asChild>
-            <Link href={routes.products.list}>
+            <Link href={routes.management.products.list}>
               <ArrowLeft className="h-4 w-4" />
             </Link>
           </Button>
@@ -291,7 +291,7 @@ export default function ProductDetailView({ productId }: { productId: string }) 
                 <div className="bg-muted/50 rounded-lg p-3">
                   <p className="text-sm text-muted-foreground">
                     <strong>Note:</strong> Stock management and adjustments are handled in the
-                    <Link href={routes.inventory.list} className="text-primary hover:underline ml-1">
+                    <Link href={routes.management.inventory.list} className="text-primary hover:underline ml-1">
                       Inventory section
                     </Link>.
                   </p>
@@ -312,19 +312,19 @@ export default function ProductDetailView({ productId }: { productId: string }) 
               </CardHeader>
               <CardContent className="space-y-3">
                 <Button className="w-full" asChild>
-                  <Link href={routes.products.edit(product.id)}>
+                  <Link href={routes.management.products.edit(product.id)}>
                     <Edit className="mr-2 h-4 w-4" />
                     Edit Product
                   </Link>
                 </Button>
                 <Button variant="outline" className="w-full" asChild>
-                  <Link href={routes.inventory.list}>
+                  <Link href={routes.management.inventory.list}>
                     <BarChart3 className="mr-2 h-4 w-4" />
                     View Inventory
                   </Link>
                 </Button>
                 <Button variant="outline" className="w-full" asChild>
-                  <Link href={routes.products.list}>
+                  <Link href={routes.management.products.list}>
                     <ArrowLeft className="h-4 w-4" />
                     Back to Products
                   </Link>
