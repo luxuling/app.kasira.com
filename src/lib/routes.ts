@@ -23,7 +23,10 @@ export const routes = {
   },
   dashboard: '/dashboard',
   pos: '/dashboard/pos',
-  transaction: '/dashboard/transaction',
+  transaction: {
+    list: '/dashboard/transaction',
+    detail: (id: string) => `/dashboard/transaction/${id}`,
+  },
   management: {
     root: '/dashboard/management',
     suppliers: {
@@ -60,7 +63,7 @@ export const navigationItems: RouteConfig[] = [
     description: 'POS',
   },
   {
-    path: routes.transaction,
+    path: routes.transaction.list,
     label: 'Transaction',
     icon: ReceiptText,
     description: 'Transaction',
@@ -107,6 +110,7 @@ export const isProtectedRoute = (pathname: string): boolean => {
 // Breadcrumb labels for custom naming
 export const breadcrumbLabels: Record<string, string> = {
   '/dashboard': 'Dashboard',
+  '/dashboard/transaction': 'Transactions',
   '/dashboard/management/suppliers': 'Suppliers',
   '/dashboard/management/suppliers/create': 'Create Supplier',
   '/dashboard/management/products': 'Products',

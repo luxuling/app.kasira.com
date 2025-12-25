@@ -147,6 +147,7 @@ export default function ProductSearch({
                     <Button
                       size="sm"
                       onClick={() => handleAddToCart(product)}
+                      className='cursor-pointer'
                       disabled={
                         isInCart(product.id) || product.current_stock === 0
                       }
