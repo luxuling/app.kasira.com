@@ -1,6 +1,6 @@
 -- Sales/Transactions table
 CREATE TABLE sales (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   sale_number VARCHAR(100) UNIQUE NOT NULL, -- e.g., "INV-2024-0001"
   customer_name VARCHAR(255), -- Optional: store name if provided
   subtotal DECIMAL(12, 2) NOT NULL DEFAULT 0,
@@ -19,7 +19,7 @@ CREATE TABLE sales (
 
 -- Sale items table (transaction details)
 CREATE TABLE sale_items (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   sale_id UUID NOT NULL REFERENCES sales(id) ON DELETE CASCADE,
   product_id UUID NOT NULL REFERENCES products(id) ON DELETE RESTRICT,
   product_name VARCHAR(255) NOT NULL, -- Store at time of sale
