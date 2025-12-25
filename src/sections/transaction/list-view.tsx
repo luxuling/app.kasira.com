@@ -364,19 +364,18 @@ export default function TransactionsView() {
         </Card>
 
         <Dialog open={dateRangeOpen} onOpenChange={setDateRangeOpen}>
-          <DialogContent className="sm:max-w-[700px]">
+          <DialogContent className="">
             <DialogHeader>
               <DialogTitle className="sr-only">Select Date Range</DialogTitle>
             </DialogHeader>
-            <div className="space-y-4 pt-4">
               <Calendar
                 mode="range"
                 selected={dateRange}
                 onSelect={handleDateRangeSelect}
                 numberOfMonths={2}
                 required={false}
+                className='p-0'
               />
-            </div>
           </DialogContent>
         </Dialog>
       </PageContent>
