@@ -155,7 +155,7 @@ New Stock: ${
         description: `${formData.adjustment_type === 'in' ? 'Stock In' : 'Stock Out'} adjustment has been recorded.`,
       });
 
-      router.push(routes.inventory.list);
+      router.push(routes.management.inventory.list);
     } catch (error) {
       toast.error('Failed to create adjustment', {
         description: error instanceof Error ? error.message : 'Unknown error',
@@ -192,7 +192,7 @@ New Stock: ${
       <PageHeader>
         <div className="flex items-center gap-4">
           <Button variant="ghost" size="icon" asChild>
-            <Link href={routes.inventory.list}>
+            <Link href={routes.management.inventory.list}>
               <ArrowLeft className="h-4 w-4" />
             </Link>
           </Button>
@@ -226,6 +226,14 @@ New Stock: ${
                         }))
                       }
                       selectedProduct={selectedProduct}
+                      onClear={() =>{
+                        setFormData((prev) => ({
+                          ...prev,
+                          product_id: '',
+                        }))
+                        setSelectedProduct(null)
+                      }
+}
                     />
                     {selectedProduct && (
                       <div className="bg-muted mt-2 rounded p-2 text-sm">
@@ -383,7 +391,7 @@ New Stock: ${
                     asChild
                     disabled={isSubmitting}
                   >
-                    <Link href={routes.inventory.list}>Cancel</Link>
+                    <Link href={routes.management.inventory.list}>Cancel</Link>
                   </Button>
                 </CardContent>
               </Card>

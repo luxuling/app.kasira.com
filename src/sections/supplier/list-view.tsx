@@ -140,7 +140,7 @@ export default function SuppliersView() {
           Suppliers
         </PageTitle>
         <Button asChild>
-          <Link href={routes.suppliers.create}>
+          <Link href={routes.management.suppliers.create}>
             <Plus className="mr-2 h-4 w-4" />
             Add Supplier
           </Link>
@@ -212,13 +212,13 @@ export default function SuppliersView() {
                               <DropdownMenuLabel>Actions</DropdownMenuLabel>
                               <DropdownMenuSeparator />
                               <DropdownMenuItem asChild>
-                                <Link href={routes.suppliers.detail(supplier.id)}>
+                                <Link href={routes.management.suppliers.detail(supplier.id)}>
                                   <Eye className="mr-2 h-4 w-4" />
                                   View
                                 </Link>
                               </DropdownMenuItem>
                               <DropdownMenuItem asChild>
-                                <Link href={routes.suppliers.edit(supplier.id)}>
+                                <Link href={routes.management.suppliers.edit(supplier.id)}>
                                   <Pencil className="mr-2 h-4 w-4" />
                                   Edit
                                 </Link>

@@ -62,7 +62,7 @@ export default function SupplierFormView({ supplierId }: SupplierFormViewProps) 
         toast.error('Failed to load supplier', {
           description: error instanceof Error ? error.message : 'Unknown error',
         })
-        router.push(routes.suppliers.list)
+        router.push(routes.management.suppliers.list)
       } finally {
         setIsLoading(false)
       }
@@ -109,7 +109,7 @@ export default function SupplierFormView({ supplierId }: SupplierFormViewProps) 
         })
       }
 
-      router.push(routes.suppliers.list)
+      router.push(routes.management.suppliers.list)
     } catch (error) {
       toast.error(isEditMode ? 'Failed to update supplier' : 'Failed to create supplier', {
         description: error instanceof Error ? error.message : 'Unknown error',
@@ -125,7 +125,7 @@ export default function SupplierFormView({ supplierId }: SupplierFormViewProps) 
         <PageHeader>
           <div className="flex items-center gap-4">
             <Button variant="ghost" size="icon" asChild>
-              <Link href={routes.suppliers.list}>
+              <Link href={routes.management.suppliers.list}>
                 <ArrowLeft className="h-4 w-4" />
               </Link>
             </Button>
@@ -149,7 +149,7 @@ export default function SupplierFormView({ supplierId }: SupplierFormViewProps) 
       <PageHeader>
         <div className="flex items-center gap-4">
           <Button variant="ghost" size="icon" asChild>
-            <Link href={routes.suppliers.list}>
+            <Link href={routes.management.suppliers.list}>
               <ArrowLeft className="h-4 w-4" />
             </Link>
           </Button>
@@ -225,7 +225,7 @@ export default function SupplierFormView({ supplierId }: SupplierFormViewProps) 
                     }
                   </Button>
                   <Button type="button" variant="outline" className="w-full" asChild disabled={isSubmitting}>
-                    <Link href={routes.suppliers.list}>Cancel</Link>
+                    <Link href={routes.management.suppliers.list}>Cancel</Link>
                   </Button>
                 </CardContent>
               </Card>

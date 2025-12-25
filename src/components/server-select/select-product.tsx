@@ -1,13 +1,13 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useInView } from 'react-intersection-observer';
-import { Search, Loader2, Package } from 'lucide-react';
+import { Search, Loader2, Package, X } from 'lucide-react';
 import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from '@/components/ui/alert-dialog';
-import { AlertDialogHeader } from '../ui/alert-dialog';
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
 import { inventoryActions } from '@/lib/inventory-actions';
 import { Product } from '@/types/product';
 import { Button } from '../ui/button';
@@ -15,17 +15,22 @@ import { Input } from '../ui/input';
 import { Card, CardContent } from '../ui/card';
 import { cn, formatCurrency } from '@/lib/utils';
 import { Badge } from '../ui/badge';
+import { useDebounce } from '@/hooks/use-debounce';
 
 interface ProductSelectDialogProps {
   onSelect: (product: Product) => void;
   trigger?: React.ReactNode;
   selectedProduct?: Product | null;
+  className?: string;
+  onClear?: () => void;
 }
 
 export const ProductSelectDialog: React.FC<ProductSelectDialogProps> = ({
   onSelect,
   trigger,
   selectedProduct,
+  className,
+  onClear,
 }) => {
   const [open, setOpen] = useState(false);
   const [products, setProducts] = useState<Product[]>([]);
@@ -39,6 +44,8 @@ export const ProductSelectDialog: React.FC<ProductSelectDialogProps> = ({
     threshold: 0,
     triggerOnce: false,
   });
+
+  const debounceSearch = useDebounce(search, 800);
 
   const fetchProducts = useCallback(
     async (pageNum: number, searchTerm: string, reset: boolean = false) => {
@@ -77,24 +84,19 @@ export const ProductSelectDialog: React.FC<ProductSelectDialogProps> = ({
   useEffect(() => {
     if (inView && hasMore && !loading && open) {
       setPage((prev) => prev + 1);
-      fetchProducts(page + 1, search);
+      fetchProducts(page + 1, debounceSearch);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [inView, hasMore, loading, open]);
 
-  // Handle search with debounce
   useEffect(() => {
     if (!open) return;
+    setPage(1);
+    setProducts([]);
+    fetchProducts(1, debounceSearch, true);
 
-    const timeoutId = setTimeout(() => {
-      setPage(1);
-      setProducts([]);
-      fetchProducts(1, search, true);
-    }, 500);
-
-    return () => clearTimeout(timeoutId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [search, open]);
+  }, [debounceSearch, open]);
 
   useEffect(() => {
     if (open && products.length === 0) {
@@ -119,18 +121,29 @@ export const ProductSelectDialog: React.FC<ProductSelectDialogProps> = ({
   };
 
   return (
-    <AlertDialog open={open} onOpenChange={handleOpenChange}>
-      <AlertDialogTrigger asChild>
-        {trigger || (
-          <Button variant="outline">
-            {selectedProduct?.name || 'Select Product'}
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      <div className="flex gap-3">
+        <DialogTrigger asChild>
+          {trigger || (
+            <Button
+              variant="outline"
+              className={cn('w-auto flex-1 justify-between', className)}
+            >
+              {selectedProduct?.name || 'Select Product'}
+            </Button>
+          )}
+        </DialogTrigger>
+
+        {onClear && selectedProduct && (
+          <Button onClick={onClear} type="button" className="shrink-0">
+            <X />
           </Button>
         )}
-      </AlertDialogTrigger>
-      <AlertDialogContent className="flex max-h-[80vh] max-w-2xl flex-col">
-        <AlertDialogHeader>
-          <AlertDialogTitle>Select Product</AlertDialogTitle>
-        </AlertDialogHeader>
+      </div>
+      <DialogContent className="flex max-h-[80vh] max-w-2xl flex-col">
+        <DialogHeader>
+          <DialogTitle>Select Product</DialogTitle>
+        </DialogHeader>
 
         {/* Search Input */}
         <div className="relative mb-4">
@@ -174,7 +187,7 @@ export const ProductSelectDialog: React.FC<ProductSelectDialogProps> = ({
                         Supplier: {product.suppliers?.name || 'N/A'}
                       </p>
                       {selectedProduct?.id === product.id && (
-                        <Badge className='mt-2'>Selected</Badge>
+                        <Badge className="mt-2">Selected</Badge>
                       )}
                     </div>
                     <div className="ml-4 text-right">
@@ -211,7 +224,7 @@ export const ProductSelectDialog: React.FC<ProductSelectDialogProps> = ({
             </>
           )}
         </div>
-      </AlertDialogContent>
-    </AlertDialog>
+      </DialogContent>
+    </Dialog>
   );
 };
