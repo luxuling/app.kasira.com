@@ -1,6 +1,5 @@
 'use client';
 
-import * as React from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -9,9 +8,9 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Separator } from '@/components/ui/separator';
-import { CheckCircle, Printer } from 'lucide-react';
-import { decimalToInput } from '@/lib/utils/number-formatter';
+import { CheckCircle } from 'lucide-react';
 import type { CartItem } from '@/types/pos';
+import { formatCurrency } from '@/lib/utils';
 
 interface ReceiptModalProps {
   isOpen: boolean;
@@ -101,7 +100,7 @@ export default function ReceiptModal({
                       x {item.quantity}
                     </span>
                   </div>
-                  <span>${decimalToInput(item.subtotal)}</span>
+                  <span>{formatCurrency(item.subtotal)}</span>
                 </div>
               ))}
             </div>
@@ -113,34 +112,34 @@ export default function ReceiptModal({
           <div className="space-y-2">
             <div className="flex justify-between text-sm">
               <span>Subtotal:</span>
-              <span>${decimalToInput(saleData.subtotal)}</span>
+              <span>{formatCurrency(saleData.subtotal)}</span>
             </div>
             {saleData.discount > 0 && (
               <div className="flex justify-between text-sm">
                 <span>Discount:</span>
                 <span className="text-red-600">
-                  -${decimalToInput(saleData.discount)}
+                  -{formatCurrency(saleData.discount)}
                 </span>
               </div>
             )}
             <div className="flex justify-between text-sm">
               <span>Tax (11%):</span>
-              <span>${decimalToInput(saleData.tax)}</span>
+              <span>{formatCurrency(saleData.tax)}</span>
             </div>
             <div className="flex justify-between font-bold">
               <span>Total:</span>
-              <span>${decimalToInput(saleData.total)}</span>
+              <span>{formatCurrency(saleData.total)}</span>
             </div>
 
             <Separator />
 
             <div className="flex justify-between text-sm">
               <span>Cash Received:</span>
-              <span>${decimalToInput(saleData.payment_received)}</span>
+              <span>{formatCurrency(saleData.payment_received)}</span>
             </div>
             <div className="flex justify-between font-bold text-green-600">
               <span>Change:</span>
-              <span>${decimalToInput(saleData.change_amount)}</span>
+              <span>{formatCurrency(saleData.change_amount)}</span>
             </div>
           </div>
 
@@ -149,15 +148,9 @@ export default function ReceiptModal({
           {/* Footer */}
           <div className="space-y-2 text-center">
             <p className="text-muted-foreground text-sm">Please come again!</p>
-            <div className="flex gap-2">
-              <Button variant="outline" className="flex-1">
-                <Printer className="mr-2 h-4 w-4" />
-                Print
-              </Button>
-              <Button onClick={onClose} className="flex-1">
-                Close
-              </Button>
-            </div>
+            <Button onClick={onClose} className="w-full">
+              Close
+            </Button>
           </div>
         </div>
       </DialogContent>

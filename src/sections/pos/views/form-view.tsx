@@ -13,6 +13,8 @@ import type { POSState, Product, CartItem } from '@/types/pos';
 import ProductSearch from '@/app/dashboard/pos/components/product-search';
 import CartView from '@/app/dashboard/pos/components/cart-view';
 import CheckoutForm from '@/app/dashboard/pos/components/checkout-form';
+import ReceiptModal from '@/app/dashboard/pos/components/receipt-modal';
+import { decimalInputToNumber } from '@/lib/utils/number-formatter';
 
 export function POSFormView() {
   const [posState, setPosState] = React.useState<POSState>({
@@ -22,6 +24,21 @@ export function POSFormView() {
   });
 
   const [isLoading, setIsLoading] = React.useState(false);
+
+  // Receipt modal state
+  const [isReceiptModalOpen, setIsReceiptModalOpen] = React.useState(false);
+  const [receiptData, setReceiptData] = React.useState<{
+    sale_number: string;
+    customer_name: string;
+    items: CartItem[];
+    subtotal: number;
+    tax: number;
+    discount: number;
+    total: number;
+    payment_received: number;
+    change_amount: number;
+    created_at: string;
+  } | null>(null);
 
   const updateCart = React.useCallback(
     (newItems: CartItem[], cartDiscount?: string) => {
@@ -85,6 +102,23 @@ export function POSFormView() {
       );
 
       if (result.success) {
+        // Prepare receipt data
+        setReceiptData({
+          sale_number: result.sale_number || '',
+          customer_name: posState.customer_name,
+          items: posState.cart.items,
+          subtotal: posState.cart.subtotal,
+          tax: posState.cart.tax,
+          discount: decimalInputToNumber(posState.cart.cart_discount),
+          total: posState.cart.total,
+          payment_received: decimalInputToNumber(posState.payment_received),
+          change_amount:decimalInputToNumber(posState.payment_received) - posState.cart.total,
+          created_at: new Date().toISOString(),
+        });
+
+        // Show receipt modal
+        setIsReceiptModalOpen(true);
+
         // Reset cart for next transaction
         setPosState({
           cart: posActions.createInitialCart(),
@@ -98,6 +132,11 @@ export function POSFormView() {
       setIsLoading(false);
     }
   }, [posState]);
+
+  const closeReceiptModal = React.useCallback(() => {
+    setIsReceiptModalOpen(false);
+    setReceiptData(null);
+  }, []);
 
   return (
     <PageContainer>
@@ -188,6 +227,13 @@ export function POSFormView() {
           </div>
         </div>
       </PageContent>
+
+      {/* Receipt Modal */}
+      <ReceiptModal
+        isOpen={isReceiptModalOpen}
+        onClose={closeReceiptModal}
+        saleData={receiptData}
+      />
     </PageContainer>
   );
 }
