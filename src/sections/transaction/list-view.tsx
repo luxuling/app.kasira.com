@@ -77,9 +77,15 @@ export default function TransactionsView() {
   const [dateRange, setDateRange] = React.useState<{
     from: Date | undefined;
     to: Date | undefined;
-  }>({
-    from: undefined,
-    to: undefined,
+  }>(() => {
+    const now = new Date();
+    const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
+    const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+
+    return {
+      from: firstDay,
+      to: lastDay,
+    };
   });
 
   const fetchTransactions = React.useCallback(
@@ -132,10 +138,20 @@ export default function TransactionsView() {
       setDateRange({ from: undefined, to: undefined });
       return;
     }
+
+    if (dateRange.from && dateRange.to) {
+      setDateRange({
+        from: range.to,
+        to: undefined,
+      });
+      return;
+    }
+
     setDateRange({
       from: range.from || undefined,
       to: range.to || undefined,
     });
+
     if (range.from && range.to) {
       const fromDate = dateTimeUtils.formatISO(range.from);
       const toDate = dateTimeUtils.formatISO(range.to);
@@ -171,7 +187,17 @@ export default function TransactionsView() {
       page: 1,
       per_page: 10,
     });
-    setDateRange({ from: undefined, to: undefined });
+
+    setDateRange(() => {
+      const now = new Date();
+      const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
+      const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+
+      return {
+        from: firstDay,
+        to: lastDay,
+      };
+    });
     setCurrentPage(1);
     await fetchTransactions(1);
   };
@@ -368,14 +394,14 @@ export default function TransactionsView() {
             <DialogHeader>
               <DialogTitle className="sr-only">Select Date Range</DialogTitle>
             </DialogHeader>
-              <Calendar
-                mode="range"
-                selected={dateRange}
-                onSelect={handleDateRangeSelect}
-                numberOfMonths={2}
-                required={false}
-                className='p-0'
-              />
+            <Calendar
+              mode="range"
+              selected={dateRange}
+              onSelect={handleDateRangeSelect}
+              numberOfMonths={2}
+              required={false}
+              className="p-0"
+            />
           </DialogContent>
         </Dialog>
       </PageContent>
