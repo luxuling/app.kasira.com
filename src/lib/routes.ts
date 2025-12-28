@@ -7,6 +7,9 @@ import {
   LayoutTemplate,
   MonitorDot,
   ReceiptText,
+  DollarSign,
+  ArrowDownLeft,
+  ArrowUpRight,
 } from 'lucide-react';
 
 export type RouteConfig = {
@@ -45,6 +48,17 @@ export const routes = {
       list: '/dashboard/management/inventory',
       history: (id: string) => `/dashboard/management/inventory/${id}`,
       adjustment: '/dashboard/management/inventory/adjustment',
+    },
+  },
+  finance: {
+    root: '/dashboard/finance',
+    cashIn: {
+      list: '/dashboard/finance/cash-in',
+      detail: (id: string) => `/dashboard/finance/cash-in/${id}`,
+    },
+    cashOut: {
+      list: '/dashboard/finance/cash-out',
+      detail: (id: string) => `/dashboard/finance/cash-out/${id}`,
     },
   },
 } as const;
@@ -93,6 +107,26 @@ export const navigationItems: RouteConfig[] = [
       },
     ],
   },
+  {
+    path: routes.finance.root,
+    label: 'Finance',
+    icon: DollarSign,
+    description: 'Cash flow management',
+    children: [
+      {
+        path: routes.finance.cashIn.list,
+        label: 'Cash In',
+        icon: ArrowDownLeft,
+        description: 'Money coming in from sales',
+      },
+      {
+        path: routes.finance.cashOut.list,
+        label: 'Cash Out',
+        icon: ArrowUpRight,
+        description: 'Money going out for restocking',
+      },
+    ],
+  },
 ];
 
 export const publicRoutes = [routes.auth.login];
@@ -117,5 +151,8 @@ export const breadcrumbLabels: Record<string, string> = {
   '/dashboard/management/products/create': 'Create Product',
   '/dashboard/management/inventory': 'Inventory',
   '/dashboard/management/inventory/adjustment': 'Stock Adjustment',
+  '/dashboard/finance': 'Finance',
+  '/dashboard/finance/cash-in': 'Cash In',
+  '/dashboard/finance/cash-out': 'Cash Out',
   '/auth/login': 'Sign In',
 };

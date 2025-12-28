@@ -48,11 +48,12 @@
 - Support `isLoading` prop for buttons with Loader2 spinner
 - Use `'use client'` directive for client components
 - Server components use default export functions
+- **Page Pattern**: Thin server components that only import and render views (`@/sections/module-name/views/*-view.tsx`)
 
 ### Authentication & Security
 
 - Use Supabase for authentication with server and client clients
-- Implement middleware-based route protection (middleware.ts)
+- Implement middleware-based route protection (middleware.ts) - checks auth, redirects unauthenticated users to `/auth/login`, redirects authenticated users away from login
 - Handle auth state with React context (src/contexts/auth-context.tsx)
 - Server components use `@/lib/supabase/server`, client uses `@/lib/supabase/client`
 - Use Supabase AuthError type for authentication errors
@@ -79,6 +80,7 @@ src/
 - Files: kebab-case (button.tsx, app-sidebar.tsx)
 - Variables: camelCase (formData, isLoading)
 - CSS variables: kebab-case with -- prefix (--primary, --background)
+- UI view that will imported in page: `@/sections/module-name/views/*-view.tsx`
 - Utility functions: descriptive names in `@/lib/utils`
 - Actions: descriptive names in `@/lib/*-actions.ts`
 - Types: descriptive names in `@/types/*.ts`
@@ -86,9 +88,11 @@ src/
 ### Data Patterns
 
 - Forms use controlled components with validation states
-- API calls organized in `*-actions.ts` files in lib/
+- API calls organized in `*-actions.ts` files in lib/ using object pattern (e.g., `productActions.fetchProducts()`)
 - Types defined in `@/types/` directory
-- Use decimal input utilities for financial values
+- UI views: `@/sections/module-name/views/*-view.tsx`
+- Routes: `@/lib/routes.ts`
+- **Financial Data**: Use `inputToDecimal()` for user input, `decimalToInput()` for API to form, `decimalInputToNumber()` for form to API
 - Loading states with boolean flags and loading components
 - Error handling with try-catch and toast notifications
 - Currency formatting defaults to IDR locale (id-ID)
@@ -119,8 +123,10 @@ src/
 - `validateEmail()` - Email validation
 - `generateSlug()` - Slug generation
 - `truncateText()` - Text truncation
+- `inputToDecimal(input)` - Format user input to decimal string
+- `decimalToInput(input)` - Format number from API to decimal string for input
+- `decimalInputToNumber(input)` - Format decimal string from input to number
 - SKU generation and validation utilities
-- Decimal input handling for financial data
 
 ### Component Libraries Used
 
