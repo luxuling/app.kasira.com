@@ -124,6 +124,7 @@ export default function TransactionsView() {
     setFilters((prev) => ({
       ...prev,
       search: searchDebounce,
+      page: 1,
     }));
   }, [searchDebounce]);
 

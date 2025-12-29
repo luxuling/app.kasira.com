@@ -92,7 +92,8 @@ export default function SuppliersView() {
   React.useEffect(() => {
     setFilters((prev) => ({
       ...prev,
-      search: searchDebounce
+      search: searchDebounce,
+      page: 1,
     }))
   }, [searchDebounce])
 

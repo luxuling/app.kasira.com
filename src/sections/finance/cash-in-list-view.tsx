@@ -123,6 +123,7 @@ export default function CashInListView() {
     setFilters((prev) => ({
       ...prev,
       search: searchDebounce,
+      page: 1,
     }));
   }, [searchDebounce]);
 

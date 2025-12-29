@@ -174,7 +174,8 @@ export default function ProductsView() {
   React.useEffect(() => {
     setFilters((prev) => ({
       ...prev,
-      search: searchDebounce
+      search: searchDebounce,
+      page: 1,
     }))
   }, [searchDebounce])
 

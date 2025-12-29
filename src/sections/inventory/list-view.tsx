@@ -177,7 +177,8 @@ export default function InventoryListView() {
   React.useEffect(() => {
     setFilters((prev) => ({
       ...prev,
-      search: searchDebounce
+      search: searchDebounce,
+      page: 1,
     }))
   }, [searchDebounce])
 

@@ -125,6 +125,7 @@ export default function CashOutListView() {
     setFilters((prev) => ({
       ...prev,
       search: searchDebounce,
+      page: 1,
     }));
   }, [searchDebounce]);
 

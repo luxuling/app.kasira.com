@@ -149,6 +149,7 @@ export default function ExpenseListView() {
     setFilters((prev) => ({
       ...prev,
       search: searchDebounce,
+      page: 1,
     }));
   }, [searchDebounce]);
 
