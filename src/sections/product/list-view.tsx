@@ -1,11 +1,11 @@
-'use client'
+'use client';
 
-import * as React from 'react'
-import Link from 'next/link'
-import { productActions } from '@/lib/product-actions'
-import { supplierActions } from '@/lib/supplier-actions'
-import { routes } from '@/lib/routes'
-import { Button } from '@/components/ui/button'
+import * as React from 'react';
+import Link from 'next/link';
+import { productActions } from '@/lib/product-actions';
+import { supplierActions } from '@/lib/supplier-actions';
+import { routes } from '@/lib/routes';
+import { Button } from '@/components/ui/button';
 import {
   Table,
   TableBody,
@@ -13,15 +13,20 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/components/ui/table'
-import { PageContainer, PageHeader, PageTitle, PageContent } from '@/components/ui/page-container'
+} from '@/components/ui/table';
+import {
+  PageContainer,
+  PageHeader,
+  PageTitle,
+  PageContent,
+} from '@/components/ui/page-container';
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from '@/components/ui/card'
+} from '@/components/ui/card';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -29,10 +34,10 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
-import { ModalSelect } from '@/components/ui/modal-select'
-import { Input } from '@/components/ui/input'
-import { Badge } from '@/components/ui/badge'
+} from '@/components/ui/dropdown-menu';
+import { ModalSelect } from '@/components/ui/modal-select';
+import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
 import {
   MoreHorizontal,
   Plus,
@@ -43,141 +48,157 @@ import {
   ChevronLeft,
   ChevronRight,
   Package,
-} from 'lucide-react'
-import { toast } from 'sonner'
-import { useConfirm } from '@/components/ui/confirm-dialog'
-import type { Product, ProductListFilters, ProductResponse } from '@/types/product'
-import type { SupplierOption } from '@/types/supplier'
-import { formatCurrency } from '@/lib/utils'
-import { decimalToInput } from '@/lib/utils/number-formatter'
-import { useDebounce } from '@/hooks/use-debounce'
+} from 'lucide-react';
+import { toast } from 'sonner';
+import { useConfirm } from '@/components/ui/confirm-dialog';
+import type {
+  Product,
+  ProductListFilters,
+  ProductResponse,
+} from '@/types/product';
+import type { SupplierOption } from '@/types/supplier';
+import { formatCurrency } from '@/lib/utils';
+import { decimalToInput } from '@/lib/utils/number-formatter';
+import { useDebounce } from '@/hooks/use-debounce';
 
 export default function ProductsView() {
-  const { confirm } = useConfirm()
-  const [products, setProducts] = React.useState<Product[]>([])
-  const [pagination, setPagination] = React.useState<ProductResponse['pagination'] | null>(null)
-  const [suppliers, setSuppliers] = React.useState<SupplierOption[]>([])
-  const [suppliersLoading, setSuppliersLoading] = React.useState(false)
-  const [hasMoreSuppliers, setHasMoreSuppliers] = React.useState(true)
-  const [supplierPage, setSupplierPage] = React.useState(1)
-  const [loading, setLoading] = React.useState(true)
-  const [inputSearch, setInputSearch] = React.useState('')
+  const { confirm } = useConfirm();
+  const [products, setProducts] = React.useState<Product[]>([]);
+  const [pagination, setPagination] = React.useState<
+    ProductResponse['pagination'] | null
+  >(null);
+  const [suppliers, setSuppliers] = React.useState<SupplierOption[]>([]);
+  const [suppliersLoading, setSuppliersLoading] = React.useState(false);
+  const [hasMoreSuppliers, setHasMoreSuppliers] = React.useState(true);
+  const [supplierPage, setSupplierPage] = React.useState(1);
+  const [loading, setLoading] = React.useState(true);
+  const [inputSearch, setInputSearch] = React.useState('');
   const [filters, setFilters] = React.useState<ProductListFilters>({
     search: '',
     supplier_id: '',
     page: 1,
-    per_page: 10
-  })
-  const [currentPage, setCurrentPage] = React.useState(1)
-  const searchDebounce = useDebounce(inputSearch, 800)
+    per_page: 10,
+  });
+  const [currentPage, setCurrentPage] = React.useState(1);
+  const searchDebounce = useDebounce(inputSearch, 800);
 
-  const fetchProducts = React.useCallback(async (page?: number) => {
-    try {
-      setLoading(true)
-      const pageNum = page || filters.page || 1
-      const updatedFilters = { ...filters, page: pageNum }
+  const fetchProducts = React.useCallback(
+    async (page?: number) => {
+      try {
+        setLoading(true);
+        const pageNum = page || filters.page || 1;
+        const updatedFilters = { ...filters, page: pageNum };
 
-      const { data, pagination: pagData, error } = await productActions.fetchProducts(updatedFilters)
+        const {
+          data,
+          pagination: pagData,
+          error,
+        } = await productActions.fetchProducts(updatedFilters);
 
-      if (error) throw error
-      setProducts(data || [])
-      setPagination(pagData)
+        if (error) throw error;
+        setProducts(data || []);
+        setPagination(pagData);
 
-      if (page !== undefined) {
-        setFilters(prev => ({ ...prev, page }))
-        setCurrentPage(pageNum)
+        if (page !== undefined) {
+          setFilters((prev) => ({ ...prev, page }));
+          setCurrentPage(pageNum);
+        }
+      } catch (error) {
+        toast.error('Failed to load products', {
+          description: error instanceof Error ? error.message : 'Unknown error',
+        });
+      } finally {
+        setLoading(false);
       }
-    } catch (error) {
-      toast.error('Failed to load products', {
-        description: error instanceof Error ? error.message : 'Unknown error',
-      })
-    } finally {
-      setLoading(false)
-    }
-  }, [filters])
+    },
+    [filters]
+  );
 
-  const fetchSuppliers = React.useCallback(async (page: number = 1, append: boolean = false) => {
-    try {
-      setSuppliersLoading(true)
-      const { data, hasMore } = await supplierActions.searchSuppliersForProducts('', page, 10)
+  const fetchSuppliers = React.useCallback(
+    async (page: number = 1, append: boolean = false) => {
+      try {
+        setSuppliersLoading(true);
+        const { data, hasMore } =
+          await supplierActions.searchSuppliersForProducts('', page, 10);
 
-      if (append) {
-        setSuppliers(prev => [...prev, ...data])
-      } else {
-        setSuppliers(data)
+        if (append) {
+          setSuppliers((prev) => [...prev, ...data]);
+        } else {
+          setSuppliers(data);
+        }
+
+        setHasMoreSuppliers(hasMore);
+      } catch (error) {
+        console.error('Error fetching suppliers:', error);
+      } finally {
+        setSuppliersLoading(false);
       }
-
-      setHasMoreSuppliers(hasMore)
-    } catch (error) {
-      console.error('Error fetching suppliers:', error)
-    } finally {
-      setSuppliersLoading(false)
-    }
-  }, [])
+    },
+    []
+  );
 
   const loadMoreSuppliers = React.useCallback(() => {
-    if (suppliersLoading || !hasMoreSuppliers) return
-    const nextPage = supplierPage + 1
-    setSupplierPage(nextPage)
-    fetchSuppliers(nextPage, true)
-  }, [supplierPage, suppliersLoading, hasMoreSuppliers, fetchSuppliers])
-
-
+    if (suppliersLoading || !hasMoreSuppliers) return;
+    const nextPage = supplierPage + 1;
+    setSupplierPage(nextPage);
+    fetchSuppliers(nextPage, true);
+  }, [supplierPage, suppliersLoading, hasMoreSuppliers, fetchSuppliers]);
 
   React.useEffect(() => {
-    fetchProducts()
-    fetchSuppliers()
-  }, [fetchProducts, fetchSuppliers])
+    fetchProducts();
+    fetchSuppliers();
+  }, [fetchProducts, fetchSuppliers]);
 
   const handleDelete = async (id: string, productName: string) => {
     const confirmed = await confirm({
       title: 'Delete Product?',
-      description: `This will permanently delete "${productName}" and all its stock history. This action cannot be
-        undone.`,
+      description: `This will permanently delete "${productName}". This action cannot be undone.`,
       confirmText: 'Delete',
       cancelText: 'Cancel',
       variant: 'destructive',
-    })
+    });
 
-    if (!confirmed) return
+    if (!confirmed) return;
 
     try {
-      const { error } = await productActions.deleteProduct(id)
+      const { error } = await productActions.deleteProduct(id);
 
-      if (error) throw error
+      if (error) throw error;
 
       toast.success('Product deleted', {
         description: `"${productName}" has been permanently deleted.`,
-      })
+      });
 
-      await fetchProducts(currentPage)
+      await fetchProducts(currentPage);
 
       if (pagination && products.length === 1 && currentPage > 1) {
-        await fetchProducts(currentPage - 1)
+        await fetchProducts(currentPage - 1);
       }
     } catch (error) {
-      console.error(error)
+      console.error(error);
       toast.error('Failed to delete product', {
         description: error instanceof Error ? error.message : 'Unknown error',
-      })
+      });
     }
-  }
+  };
 
-  const handleFilterChange = async (key: keyof ProductListFilters, value: string) => {
-    const updatedFilters = { ...filters, [key]: value, page: 1 } // Reset to page 1 when filters change
-    setFilters(updatedFilters)
-    setCurrentPage(1)
-    await fetchProducts(1)
-  }
-
+  const handleFilterChange = async (
+    key: keyof ProductListFilters,
+    value: string
+  ) => {
+    const updatedFilters = { ...filters, [key]: value, page: 1 }; // Reset to page 1 when filters change
+    setFilters(updatedFilters);
+    setCurrentPage(1);
+    await fetchProducts(1);
+  };
 
   React.useEffect(() => {
     setFilters((prev) => ({
       ...prev,
       search: searchDebounce,
       page: 1,
-    }))
-  }, [searchDebounce])
+    }));
+  }, [searchDebounce]);
 
   return (
     <PageContainer>
@@ -206,18 +227,20 @@ export default function ProductsView() {
             <div className="mb-4 space-y-3">
               <div className="flex gap-3">
                 <div className="relative">
-                  <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                  <Input placeholder="Search products..." value={inputSearch} onChange={(e) =>
-                    setInputSearch(e.target.value)}
+                  <Search className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
+                  <Input
+                    placeholder="Search products..."
+                    value={inputSearch}
+                    onChange={(e) => setInputSearch(e.target.value)}
                     className="pl-9"
                   />
                 </div>
-                <ModalSelect value={filters.supplier_id || ''} onValueChange={(value) =>
-                  handleFilterChange('supplier_id', value || '')}
-                  options={[
-                    { id: '', name: 'All Suppliers' },
-                    ...suppliers
-                  ]}
+                <ModalSelect
+                  value={filters.supplier_id || ''}
+                  onValueChange={(value) =>
+                    handleFilterChange('supplier_id', value || '')
+                  }
+                  options={[{ id: '', name: 'All Suppliers' }, ...suppliers]}
                   placeholder="All Suppliers"
                   searchPlaceholder="Search suppliers..."
                   emptyMessage="No suppliers found"
@@ -225,7 +248,7 @@ export default function ProductsView() {
                   onLoadMore={loadMoreSuppliers}
                   hasNextPage={hasMoreSuppliers}
                   allowClear={false}
-                  triggerClassName='w-fit'
+                  triggerClassName="w-fit"
                 />
               </div>
             </div>
@@ -264,12 +287,15 @@ export default function ProductsView() {
                       <TableRow key={product.id}>
                         <TableCell className="font-medium">
                           <div className="flex items-center gap-2">
-                            <Package className="h-4 w-4 text-muted-foreground" />
+                            <Package className="text-muted-foreground h-4 w-4" />
                             {product.name}
                           </div>
                         </TableCell>
                         <TableCell>
-                          <Badge variant="secondary" className="font-mono text-xs">
+                          <Badge
+                            variant="secondary"
+                            className="font-mono text-xs"
+                          >
                             {product.sku}
                           </Badge>
                         </TableCell>
@@ -289,7 +315,13 @@ export default function ProductsView() {
                           </div>
                         </TableCell>
                         <TableCell>
-                          <Badge variant={product.min_stock_level > 0 ? 'default' : 'secondary'}>
+                          <Badge
+                            variant={
+                              product.min_stock_level > 0
+                                ? 'default'
+                                : 'secondary'
+                            }
+                          >
                             {decimalToInput(product.min_stock_level)}
                           </Badge>
                         </TableCell>
@@ -305,20 +337,31 @@ export default function ProductsView() {
                               <DropdownMenuLabel>Actions</DropdownMenuLabel>
                               <DropdownMenuSeparator />
                               <DropdownMenuItem asChild>
-                                <Link href={routes.management.products.detail(product.id)}>
+                                <Link
+                                  href={routes.management.products.detail(
+                                    product.id
+                                  )}
+                                >
                                   <Eye className="mr-2 h-4 w-4" />
                                   View
                                 </Link>
                               </DropdownMenuItem>
                               <DropdownMenuItem asChild>
-                                <Link href={routes.management.products.edit(product.id)}>
+                                <Link
+                                  href={routes.management.products.edit(
+                                    product.id
+                                  )}
+                                >
                                   <Pencil className="mr-2 h-4 w-4" />
                                   Edit
                                 </Link>
                               </DropdownMenuItem>
                               <DropdownMenuSeparator />
-                              <DropdownMenuItem className="text-destructive" onClick={() => handleDelete(product.id,
-                                product.name)}
+                              <DropdownMenuItem
+                                className="text-destructive"
+                                onClick={() =>
+                                  handleDelete(product.id, product.name)
+                                }
                               >
                                 <Trash2 className="mr-2 h-4 w-4" />
                                 Delete
@@ -335,27 +378,37 @@ export default function ProductsView() {
 
             {/* Pagination Controls */}
             {pagination && pagination.total > 0 && (
-              <div className="flex items-center justify-between mt-4">
-                <div className="text-sm text-muted-foreground">
-                  Showing {((pagination.currentPage - 1) * pagination.perPage) + 1} to{' '}
-                  {Math.min(pagination.currentPage * pagination.perPage, pagination.total)} of{' '}
-                  {pagination.total} products
+              <div className="mt-4 flex items-center justify-between">
+                <div className="text-muted-foreground text-sm">
+                  Showing{' '}
+                  {(pagination.currentPage - 1) * pagination.perPage + 1} to{' '}
+                  {Math.min(
+                    pagination.currentPage * pagination.perPage,
+                    pagination.total
+                  )}{' '}
+                  of {pagination.total} products
                 </div>
                 <div className="flex items-center gap-2">
-                  <Button variant="outline" size="sm" onClick={() => fetchProducts(currentPage - 1)}
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => fetchProducts(currentPage - 1)}
                     disabled={!pagination.hasPrevPage}
                   >
-                    <ChevronLeft className="h-4 w-4 mr-1" />
+                    <ChevronLeft className="mr-1 h-4 w-4" />
                     Previous
                   </Button>
                   <div className="text-sm">
                     Page {pagination.currentPage} of {pagination.totalPages}
                   </div>
-                  <Button variant="outline" size="sm" onClick={() => fetchProducts(currentPage + 1)}
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => fetchProducts(currentPage + 1)}
                     disabled={!pagination.hasNextPage}
                   >
                     Next
-                    <ChevronRight className="h-4 w-4 ml-1" />
+                    <ChevronRight className="ml-1 h-4 w-4" />
                   </Button>
                 </div>
               </div>
@@ -364,5 +417,5 @@ export default function ProductsView() {
         </Card>
       </PageContent>
     </PageContainer>
-  )
+  );
 }

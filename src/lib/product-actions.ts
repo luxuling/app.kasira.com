@@ -1,42 +1,44 @@
-import { createClient } from '@/lib/supabase/client'
+import { createClient } from '@/lib/supabase/client';
 import type {
   Product,
   ProductFormData,
   ProductListFilters,
   ProductResponse,
   ProductDetailResponse,
-} from '@/types/product'
-import { decimalInputToNumber } from './utils/number-formatter'
+} from '@/types/product';
+import { decimalInputToNumber } from './utils/number-formatter';
 
 export const productActions = {
   async fetchProducts(filters?: ProductListFilters): Promise<ProductResponse> {
     try {
-      const supabase = createClient()
+      const supabase = createClient();
 
-      const page = filters?.page || 1
-      const perPage = filters?.per_page || 10
-      const offset = (page - 1) * perPage
+      const page = filters?.page || 1;
+      const perPage = filters?.per_page || 10;
+      const offset = (page - 1) * perPage;
 
       let countQuery = supabase
         .from('products')
-        .select('*', { count: 'exact', head: true })
+        .select('*', { count: 'exact', head: true });
 
       if (filters?.search) {
-        const searchTerm = `%${filters.search.trim()}%`
-        countQuery = countQuery
-          .or(`name.ilike.${searchTerm},sku.ilike.${searchTerm}`)
+        const searchTerm = `%${filters.search.trim()}%`;
+        countQuery = countQuery.or(
+          `name.ilike.${searchTerm},sku.ilike.${searchTerm}`
+        );
       }
 
       if (filters?.supplier_id) {
-        countQuery = countQuery.eq('supplier_id', filters.supplier_id)
+        countQuery = countQuery.eq('supplier_id', filters.supplier_id);
       }
 
-      const { count: totalCount, error: countError } = await countQuery
-      if (countError) throw countError
+      const { count: totalCount, error: countError } = await countQuery;
+      if (countError) throw countError;
 
       let query = supabase
         .from('products')
-        .select(`
+        .select(
+          `
           *,
           suppliers (
             id,
@@ -45,54 +47,55 @@ export const productActions = {
             email,
             phone
           )
-        `)
+        `
+        )
         .order('name', { ascending: true })
-        .range(offset, offset + perPage - 1)
+        .range(offset, offset + perPage - 1);
 
       if (filters?.search) {
-        const searchTerm = `%${filters.search.trim()}%`
-        query = query
-          .or(`name.ilike.${searchTerm},sku.ilike.${searchTerm}`)
+        const searchTerm = `%${filters.search.trim()}%`;
+        query = query.or(`name.ilike.${searchTerm},sku.ilike.${searchTerm}`);
       }
 
       if (filters?.supplier_id) {
-        query = query.eq('supplier_id', filters.supplier_id)
+        query = query.eq('supplier_id', filters.supplier_id);
       }
 
-      const { data, error } = await query
+      const { data, error } = await query;
 
-      if (error) throw error
+      if (error) throw error;
 
-      const totalPages = Math.ceil((totalCount || 0) / perPage)
+      const totalPages = Math.ceil((totalCount || 0) / perPage);
 
       return {
-        data: data as Product[] || [],
+        data: (data as Product[]) || [],
         pagination: {
           currentPage: page,
           perPage: perPage,
           total: totalCount || 0,
           totalPages: totalPages,
           hasNextPage: page < totalPages,
-          hasPrevPage: page > 1
+          hasPrevPage: page > 1,
         },
-        error: null
-      }
+        error: null,
+      };
     } catch (error) {
-      console.error('Error fetching products:', error)
+      console.error('Error fetching products:', error);
       return {
         data: null,
         pagination: null,
-        error
-      }
+        error,
+      };
     }
   },
 
   async fetchProduct(id: string): Promise<ProductDetailResponse> {
     try {
-      const supabase = createClient()
+      const supabase = createClient();
       const { data, error } = await supabase
         .from('products')
-        .select(`
+        .select(
+          `
           *,
           suppliers (
             id,
@@ -102,29 +105,32 @@ export const productActions = {
             phone,
             address
           )
-        `)
+        `
+        )
         .eq('id', id)
-        .single()
+        .single();
 
-      if (error) throw error
+      if (error) throw error;
 
       return {
         data: data as Product,
-        error: null
-      }
+        error: null,
+      };
     } catch (error) {
-      console.error('Error fetching product:', error)
+      console.error('Error fetching product:', error);
       return {
         data: null,
-        error
-      }
+        error,
+      };
     }
   },
 
-  async createProduct(productData: ProductFormData): Promise<ProductDetailResponse> {
+  async createProduct(
+    productData: ProductFormData
+  ): Promise<ProductDetailResponse> {
     try {
-      const supabase = createClient()
-      
+      const supabase = createClient();
+
       const data = {
         supplier_id: productData.supplier_id,
         name: productData.name.trim(),
@@ -133,13 +139,14 @@ export const productActions = {
         buy_price: decimalInputToNumber(productData.buy_price),
         sell_price: decimalInputToNumber(productData.sell_price),
         min_stock_level: decimalInputToNumber(productData.min_stock_level),
-        current_stock: 0
-      }
+        current_stock: 0,
+      };
 
       const { data: result, error } = await supabase
         .from('products')
         .insert([data])
-        .select(`
+        .select(
+          `
           *,
           suppliers (
             id,
@@ -148,28 +155,32 @@ export const productActions = {
             email,
             phone
           )
-        `)
-        .single()
+        `
+        )
+        .single();
 
-      if (error) throw error
+      if (error) throw error;
 
       return {
         data: result as Product,
-        error: null
-      }
+        error: null,
+      };
     } catch (error) {
-      console.error('Error creating product:', error)
+      console.error('Error creating product:', error);
       return {
         data: null,
-        error
-      }
+        error,
+      };
     }
   },
 
-  async updateProduct(id: string, productData: ProductFormData): Promise<ProductDetailResponse> {
+  async updateProduct(
+    id: string,
+    productData: ProductFormData
+  ): Promise<ProductDetailResponse> {
     try {
-      const supabase = createClient()
-      
+      const supabase = createClient();
+
       const data = {
         supplier_id: productData.supplier_id,
         name: productData.name.trim(),
@@ -178,13 +189,14 @@ export const productActions = {
         buy_price: decimalInputToNumber(productData.buy_price),
         sell_price: decimalInputToNumber(productData.sell_price),
         min_stock_level: decimalInputToNumber(productData.min_stock_level),
-      }
+      };
 
       const { data: result, error } = await supabase
         .from('products')
         .update(data)
         .eq('id', id)
-        .select(`
+        .select(
+          `
           *,
           suppliers (
             id,
@@ -193,62 +205,59 @@ export const productActions = {
             email,
             phone
           )
-        `)
-        .single()
+        `
+        )
+        .single();
 
-      if (error) throw error
+      if (error) throw error;
 
       return {
         data: result as Product,
-        error: null
-      }
+        error: null,
+      };
     } catch (error) {
-      console.error('Error updating product:', error)
+      console.error('Error updating product:', error);
       return {
         data: null,
-        error
-      }
+        error,
+      };
     }
   },
 
   async deleteProduct(id: string): Promise<{ error: unknown }> {
     try {
-      const supabase = createClient()
-      
-      const { error } = await supabase
-        .from('products')
-        .delete()
-        .eq('id', id)
+      const supabase = createClient();
 
-      if (error) throw error
+      const { error } = await supabase.rpc('delete_product_cascade', {
+        p_product_id: id,
+      });
 
-      return { error: null }
+      if (error) throw error;
+
+      return { error: null };
     } catch (error) {
-      console.error('Error deleting product:', error)
-      return { error }
+      console.error('Error deleting product:', error);
+      return { error };
     }
   },
 
   async isSKUUnique(sku: string, excludeId?: string): Promise<boolean> {
     try {
-      const supabase = createClient()
-      let query = supabase
-        .from('products')
-        .select('id')
-        .eq('sku', sku.trim())
+      const supabase = createClient();
+      let query = supabase.from('products').select('id').eq('sku', sku.trim());
 
       if (excludeId) {
-        query = query.neq('id', excludeId)
+        query = query.neq('id', excludeId);
       }
 
-      const { data, error } = await query.limit(1)
+      const { data, error } = await query.limit(1);
 
-      if (error) throw error
+      if (error) throw error;
 
-      return !data || data.length === 0
+      return !data || data.length === 0;
     } catch (error) {
-      console.error('Error checking SKU uniqueness:', error)
-      return false
+      console.error('Error checking SKU uniqueness:', error);
+      return false;
     }
   },
-}
+};
