@@ -10,6 +10,8 @@ import {
   DollarSign,
   ArrowDownLeft,
   ArrowUpRight,
+  Tag,
+  CreditCard,
 } from 'lucide-react';
 
 export type RouteConfig = {
@@ -49,6 +51,11 @@ export const routes = {
       history: (id: string) => `/dashboard/management/inventory/${id}`,
       adjustment: '/dashboard/management/inventory/adjustment',
     },
+    expenseCategories: {
+      list: '/dashboard/management/expense-categories',
+      create: '/dashboard/management/expense-categories/create',
+      edit: (id: string) => `/dashboard/management/expense-categories/${id}/edit`,
+    },
   },
   finance: {
     root: '/dashboard/finance',
@@ -59,6 +66,12 @@ export const routes = {
     cashOut: {
       list: '/dashboard/finance/cash-out',
       detail: (id: string) => `/dashboard/finance/cash-out/${id}`,
+    },
+    expenses: {
+      list: '/dashboard/finance/expenses',
+      create: '/dashboard/finance/expenses/create',
+      edit: (id: string) => `/dashboard/finance/expenses/${id}/edit`,
+      detail: (id: string) => `/dashboard/finance/expenses/${id}`,
     },
   },
 } as const;
@@ -105,6 +118,12 @@ export const navigationItems: RouteConfig[] = [
         icon: Warehouse,
         description: 'Stock management and adjustments',
       },
+      {
+        path: routes.management.expenseCategories.list,
+        label: 'Expense Categories',
+        icon: Tag,
+        description: 'Manage expense categories',
+      },
     ],
   },
   {
@@ -124,6 +143,12 @@ export const navigationItems: RouteConfig[] = [
         label: 'Cash Out',
         icon: ArrowUpRight,
         description: 'Money going out for restocking',
+      },
+      {
+        path: routes.finance.expenses.list,
+        label: 'Expenses',
+        icon: CreditCard,
+        description: 'Track business expenses',
       },
     ],
   },
@@ -151,8 +176,13 @@ export const breadcrumbLabels: Record<string, string> = {
   '/dashboard/management/products/create': 'Create Product',
   '/dashboard/management/inventory': 'Inventory',
   '/dashboard/management/inventory/adjustment': 'Stock Adjustment',
+  '/dashboard/management/expense-categories': 'Expense Categories',
+  '/dashboard/management/expense-categories/create': 'Create Expense Category',
   '/dashboard/finance': 'Finance',
   '/dashboard/finance/cash-in': 'Cash In',
   '/dashboard/finance/cash-out': 'Cash Out',
+  '/dashboard/finance/expenses': 'Expenses',
+  '/dashboard/finance/expenses/create': 'Create Expense',
+  '/dashboard/finance/expenses/[id]': 'Expense Details',
   '/auth/login': 'Sign In',
 };
