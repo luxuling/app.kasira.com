@@ -138,6 +138,27 @@ src/
 - **es-toolkit** - Utility functions
 - **tw-animate-css** - Tailwind animations
 
+### Printer Configuration
+
+- **Printer API:** Local server running on configurable URL
+- **Default URL:** `http://localhost:3000`
+- **Environment Variable:** `NEXT_PUBLIC_PRINTER_API_URL`
+- **API Endpoints:**
+  - `GET /api/printer/status` - Check connection status
+    - Response: `{ success: true, connected: boolean, availableDevices: number, devices: [...] }`
+  - `POST /api/printer/connect` - Connect to printer
+    - Response: `{ success: true, message: string }`
+  - `POST /api/printer/receipt` - Print receipt (JSON format)
+    - Request: `{ storeName, saleId, date, items[{name,quantity,price}], subtotal, tax, taxRate, total, cashReceived, change }`
+    - Response: `{ success: true, message: string }`
+  - `POST /api/printer/disconnect` - Disconnect from printer
+    - Response: `{ success: true, message: string }`
+- **Receipt Format:** Matches printer API expectations (see handleAutoPrint in receipt-modal.tsx)
+- **Store Name:** Hardcoded as "RESIMUKA RECEIPT"
+- **Item Price:** Uses subtotal (quantity × unit price)
+- **Date:** Sends ISO date string, API formats it with `toLocaleString()`
+- **Printer Width:** 32 characters (58mm thermal printer)
+
 ### Development Workflow
 
 1. Use `pnpm dev` for development

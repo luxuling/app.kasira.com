@@ -11,9 +11,7 @@ import { Separator } from '@/components/ui/separator';
 import { CheckCircle } from 'lucide-react';
 import type { CartItem } from '@/types/pos';
 import { formatCurrency } from '@/lib/utils';
-import { useBluetoothPrinter } from '@/hooks/use-bluetooth-printer';
-import { generateReceipt } from '@/lib/escpos-encoder';
-import type { ReceiptData } from '@/types/printer';
+import { useUsbPrinter } from '@/hooks/use-usb-printer';
 import { useEffect, useCallback } from 'react';
 import { toast } from 'sonner';
 
@@ -39,47 +37,36 @@ export default function ReceiptModal({
   onClose,
   saleData,
 }: ReceiptModalProps) {
-  const { print, isConnected, isSupported } = useBluetoothPrinter();
+  const { printReceipt, isConnected } = useUsbPrinter();
 
   const handleAutoPrint = useCallback(async () => {
     if (!saleData || !isConnected) return;
 
     try {
-      const receiptData: ReceiptData = {
-        sale_number: saleData.sale_number,
-        customer_name: saleData.customer_name,
+      const receiptPayload = {
+        storeName: 'RESIMUKA RECEIPT',
+        saleId: saleData.sale_number,
+        date: saleData.created_at,
         items: saleData.items.map((item) => ({
-          id: item.id,
-          product_name: item.product.name,
+          name: item.product.name,
           quantity: item.quantity,
-          subtotal: item.subtotal,
+          price: item.subtotal,
         })),
         subtotal: saleData.subtotal,
         tax: saleData.tax,
-        discount: saleData.discount,
+        taxRate: 11,
         total: saleData.total,
-        payment_received: saleData.payment_received,
-        change_amount: saleData.change_amount,
-        created_at: saleData.created_at,
+        cashReceived: saleData.payment_received,
+        change: saleData.change_amount,
       };
 
-      const receiptBytes = generateReceipt(receiptData);
-      await print(receiptBytes);
+      await printReceipt(receiptPayload);
       toast.success('Receipt printed successfully');
     } catch (error) {
       console.error('Print failed:', error);
       toast.error('Failed to print receipt. Check printer connection.');
     }
-  }, [saleData, isConnected, print]);
-
-  useEffect(() => {
-    if (isOpen && !isSupported) {
-      toast.error(
-        'Bluetooth printing is not supported in this browser. Please use Chrome or Edge.',
-        { duration: 5000 }
-      );
-    }
-  }, [isOpen, isSupported]);
+  }, [saleData, isConnected, printReceipt]);
 
   useEffect(() => {
     if (isOpen && saleData && isConnected) {

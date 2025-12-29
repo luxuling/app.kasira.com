@@ -1,56 +1,24 @@
-interface BluetoothDevice {
-  id: string;
-  name: string | null;
-  gatt: BluetoothRemoteGATTServer;
-  addEventListener(event: string, listener: EventListener): void;
-  removeEventListener(event: string, listener: EventListener): void;
-}
-
-interface BluetoothRemoteGATTServer {
-  connected: boolean;
-  connect(): Promise<BluetoothRemoteGATTServer>;
-  disconnect(): void;
-  getPrimaryService(service: string): Promise<BluetoothRemoteGATTService>;
-}
-
-interface BluetoothRemoteGATTService {
-  getCharacteristic(
-    characteristic: string
-  ): Promise<BluetoothRemoteGATTCharacteristic>;
-  getCharacteristics(): Promise<BluetoothRemoteGATTCharacteristic[]>;
-}
-
-interface BluetoothRemoteGATTCharacteristic {
-  properties: {
-    read?: boolean;
-    write?: boolean;
-    writeWithoutResponse?: boolean;
-  };
-  writeValue(data: BufferSource): Promise<void>;
-}
-
 export interface PrinterState {
-  device: BluetoothDevice | null;
-  characteristic: BluetoothRemoteGATTCharacteristic | null;
+  deviceId: string | null;
   isConnected: boolean;
   isConnecting: boolean;
   error: string | null;
 }
 
 export interface ReceiptData {
-  sale_number: string;
-  customer_name: string;
+  storeName: string;
+  saleId: string;
+  customerId: string;
+  date: string;
   items: Array<{
-    id: string;
-    product_name: string;
+    name: string;
     quantity: number;
-    subtotal: number;
+    price: number;
   }>;
   subtotal: number;
   tax: number;
-  discount: number;
+  taxRate: number;
   total: number;
-  payment_received: number;
-  change_amount: number;
-  created_at: string;
+  cashReceived: number;
+  change: number;
 }
