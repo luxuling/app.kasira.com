@@ -102,3 +102,58 @@ export interface FinanceDetailResponse<T> {
   data: T | null;
   error: unknown;
 }
+
+export interface ExpenseCategory {
+  id: string;
+  name: string;
+  description: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Expense {
+  id: string;
+  code: string;
+  amount: number;
+  category_id: string;
+  notes: string | null;
+  expense_date: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ExpenseWithCategory extends Expense {
+  expense_categories: ExpenseCategory;
+}
+
+export interface ExpenseCategoryFormData {
+  name: string;
+  description: string;
+}
+
+export interface ExpenseFormData {
+  category_id: string;
+  amount: string;
+  notes: string;
+  expense_date: Date;
+}
+
+export interface ExpenseCategoryListFilters {
+  search?: string;
+  page?: number;
+  per_page?: number;
+}
+
+export interface ExpenseListFilters {
+  search?: string;
+  category_id?: string;
+  date_from?: string;
+  date_to?: string;
+  page?: number;
+  per_page?: number;
+}
+
+export interface ExpenseOption {
+  value: string;
+  label: string;
+}
