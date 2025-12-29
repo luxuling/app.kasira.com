@@ -11,6 +11,11 @@ import { Separator } from '@/components/ui/separator';
 import { CheckCircle } from 'lucide-react';
 import type { CartItem } from '@/types/pos';
 import { formatCurrency } from '@/lib/utils';
+import { useBluetoothPrinter } from '@/hooks/use-bluetooth-printer';
+import { generateReceipt } from '@/lib/escpos-encoder';
+import type { ReceiptData } from '@/types/printer';
+import { useEffect, useCallback } from 'react';
+import { toast } from 'sonner';
 
 interface ReceiptModalProps {
   isOpen: boolean;
@@ -34,6 +39,54 @@ export default function ReceiptModal({
   onClose,
   saleData,
 }: ReceiptModalProps) {
+  const { print, isConnected, isSupported } = useBluetoothPrinter();
+
+  const handleAutoPrint = useCallback(async () => {
+    if (!saleData || !isConnected) return;
+
+    try {
+      const receiptData: ReceiptData = {
+        sale_number: saleData.sale_number,
+        customer_name: saleData.customer_name,
+        items: saleData.items.map((item) => ({
+          id: item.id,
+          product_name: item.product.name,
+          quantity: item.quantity,
+          subtotal: item.subtotal,
+        })),
+        subtotal: saleData.subtotal,
+        tax: saleData.tax,
+        discount: saleData.discount,
+        total: saleData.total,
+        payment_received: saleData.payment_received,
+        change_amount: saleData.change_amount,
+        created_at: saleData.created_at,
+      };
+
+      const receiptBytes = generateReceipt(receiptData);
+      await print(receiptBytes);
+      toast.success('Receipt printed successfully');
+    } catch (error) {
+      console.error('Print failed:', error);
+      toast.error('Failed to print receipt. Check printer connection.');
+    }
+  }, [saleData, isConnected, print]);
+
+  useEffect(() => {
+    if (isOpen && !isSupported) {
+      toast.error(
+        'Bluetooth printing is not supported in this browser. Please use Chrome or Edge.',
+        { duration: 5000 }
+      );
+    }
+  }, [isOpen, isSupported]);
+
+  useEffect(() => {
+    if (isOpen && saleData && isConnected) {
+      handleAutoPrint();
+    }
+  }, [isOpen, saleData, isConnected, handleAutoPrint]);
+
   if (!saleData) return null;
 
   const formatDate = (dateString: string) => {
@@ -57,7 +110,6 @@ export default function ReceiptModal({
         </DialogHeader>
 
         <div className="space-y-4">
-          {/* Header */}
           <div className="space-y-2 text-center">
             <h2 className="text-xl font-bold">RECEIPT</h2>
             <p className="text-muted-foreground text-sm">
@@ -67,7 +119,6 @@ export default function ReceiptModal({
 
           <Separator />
 
-          {/* Sale Info */}
           <div className="space-y-1 text-sm">
             <div className="flex justify-between">
               <span className="text-muted-foreground">Sale #:</span>
@@ -87,7 +138,6 @@ export default function ReceiptModal({
 
           <Separator />
 
-          {/* Items */}
           <div className="space-y-2">
             <h3 className="font-medium">Items Purchased</h3>
             <div className="space-y-1 text-sm">
@@ -108,7 +158,6 @@ export default function ReceiptModal({
 
           <Separator />
 
-          {/* Summary */}
           <div className="space-y-2">
             <div className="flex justify-between text-sm">
               <span>Subtotal:</span>
@@ -145,7 +194,6 @@ export default function ReceiptModal({
 
           <Separator />
 
-          {/* Footer */}
           <div className="space-y-2 text-center">
             <p className="text-muted-foreground text-sm">Please come again!</p>
             <Button onClick={onClose} className="w-full">
