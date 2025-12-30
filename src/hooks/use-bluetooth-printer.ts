@@ -140,8 +140,11 @@ export function useBluetoothPrinter() {
       }
 
       try {
+        console.log("=====characteristic=====",state.characteristic)
+        console.log("=====printing=====")
         await state.characteristic.writeValue(data as BufferSource);
       } catch (error) {
+        console.log("=====error=====",error)
         const errorMessage =
           error instanceof Error ? error.message : 'Failed to print';
         setState((prev) => ({ ...prev, error: errorMessage }));
