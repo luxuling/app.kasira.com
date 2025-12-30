@@ -8,7 +8,6 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { Receipt, DollarSign, User, Calculator } from 'lucide-react';
 import {
-  decimalToInput,
   inputToDecimal,
   decimalInputToNumber,
 } from '@/lib/utils/number-formatter';

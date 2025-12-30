@@ -1,7 +1,23 @@
-import type { ReceiptData } from '@/types/printer';
-import { formatCurrency } from '@/lib/utils';
-import { dateTimeUtils } from '@/lib/utils/time';
+interface ReceiptItem {
+  product_name: string;
+  quantity: number;
+  subtotal: number;
+}
 
+interface ReceiptData {
+  sale_number: string;
+  customer_name: string;
+  created_at: string;
+  items: ReceiptItem[];
+  subtotal: number;
+  discount: number;
+  tax: number;
+  total: number;
+  payment_received: number;
+  change_amount: number;
+}
+
+// ESC/POS Commands
 const ESC = 0x1b;
 const GS = 0x1d;
 const LF = 0x0a;
@@ -18,27 +34,28 @@ class ESCPOSEncoder {
     return this;
   }
 
-  text(text: string) {
-    const encoder = new TextEncoder();
-    const bytes = encoder.encode(text);
-    this.buffer.push(...bytes);
+  align(alignment: 'left' | 'center' | 'right') {
+    const alignmentMap = { left: 0, center: 1, right: 2 };
+    this.buffer.push(ESC, 0x61, alignmentMap[alignment]);
     return this;
   }
 
-  bold(enable: boolean = true) {
-    this.buffer.push(ESC, 0x45, enable ? 0x01 : 0x00);
-    return this;
-  }
-
-  align(align: 'left' | 'center' | 'right') {
-    const alignMap = { left: 0x00, center: 0x01, right: 0x02 };
-    this.buffer.push(ESC, 0x61, alignMap[align]);
+  bold(enabled: boolean) {
+    this.buffer.push(ESC, 0x45, enabled ? 1 : 0);
     return this;
   }
 
   fontSize(width: number, height: number) {
-    const size = (height << 4) | width;
+    // Width and height: 1-8, encoded as 0-7
+    const size = ((width - 1) << 4) | (height - 1);
     this.buffer.push(GS, 0x21, size);
+    return this;
+  }
+
+  text(str: string) {
+    const encoder = new TextEncoder();
+    const bytes = encoder.encode(str);
+    this.buffer.push(...Array.from(bytes));
     return this;
   }
 
@@ -48,21 +65,23 @@ class ESCPOSEncoder {
   }
 
   feed(lines: number) {
-    this.buffer.push(ESC, 0x64, lines);
+    for (let i = 0; i < lines; i++) {
+      this.buffer.push(LF);
+    }
     return this;
   }
 
-  cut(partial: boolean = false) {
-    this.buffer.push(GS, 0x56, partial ? 0x01 : 0x00, 0x00);
+  separator(length: number, char: string = '-') {
+    this.text(char.repeat(length)).newLine();
     return this;
   }
 
-  separator(length: number = 32) {
-    this.text('-'.repeat(length)).newLine();
+  cut(partial: boolean = true) {
+    this.buffer.push(GS, 0x56, partial ? 1 : 0);
     return this;
   }
 
-  wrapText(text: string, maxLength: number): string[] {
+  private wrapText(text: string, maxLength: number): string[] {
     const words = text.split(' ');
     const lines: string[] = [];
     let currentLine = '';
@@ -86,35 +105,47 @@ class ESCPOSEncoder {
 
   items(items: ReceiptData['items'], maxLength: number) {
     for (const item of items) {
-      const qtyInfo = `(x ${item.quantity})`;
-      const itemLabel = `${item.product_name} ${qtyInfo}`;
+      const qtyInfo = `x${item.quantity}`;
+      const priceStr = formatCurrency(item.subtotal);
+      
+      // Calculate available space for product name
+      const availableSpace = maxLength - qtyInfo.length - priceStr.length - 2;
 
-      const availableSpace =
-        maxLength - formatCurrency(item.subtotal).length - 2;
-
-      if (itemLabel.length <= availableSpace) {
-        this.text(
-          `${itemLabel.padEnd(availableSpace)} ${formatCurrency(item.subtotal)}`
-        ).newLine();
-      } else {
-        const wrappedLines = this.wrapText(item.product_name, availableSpace);
-        for (let i = 0; i < wrappedLines.length; i++) {
-          if (i === wrappedLines.length - 1) {
-            this.text(
-              `${wrappedLines[i]} ${qtyInfo}`.padEnd(availableSpace)
-            ).newLine();
-          } else {
-            this.text(wrappedLines[i]).newLine();
-          }
+      // Wrap product name if needed
+      const wrappedLines = this.wrapText(item.product_name, availableSpace);
+      
+      for (let i = 0; i < wrappedLines.length; i++) {
+        if (i === 0) {
+          // First line with quantity and price
+          const line = wrappedLines[i].padEnd(availableSpace) + ' ' + qtyInfo;
+          this.text(line.padEnd(maxLength - priceStr.length) + priceStr).newLine();
+        } else {
+          // Subsequent lines (wrapped text only)
+          this.text(wrappedLines[i]).newLine();
         }
-        this.text(
-          ' '.repeat(availableSpace) + formatCurrency(item.subtotal)
-        ).newLine();
       }
     }
     return this;
   }
 }
+
+function formatCurrency(amount: number): string {
+  return 'Rp' + amount.toLocaleString('id-ID');
+}
+
+// Mock dateTimeUtils for the example
+const dateTimeUtils = {
+  formatDateTime: (date: string) => {
+    const d = new Date(date);
+    return d.toLocaleString('id-ID', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  }
+};
 
 function generateReceipt(data: ReceiptData): Uint8Array {
   const encoder = new ESCPOSEncoder();
@@ -124,10 +155,9 @@ function generateReceipt(data: ReceiptData): Uint8Array {
     .initialize()
     .align('center')
     .bold(true)
-    .fontSize(2, 2)
+    .fontSize(1, 1) // Changed from 2,2 to 1,1 for normal size
     .text('RESIMUKA RECEIPT')
     .newLine()
-    .fontSize(1, 1)
     .bold(false)
     .text('Thank you for your purchase!')
     .feed(2)
@@ -143,29 +173,28 @@ function generateReceipt(data: ReceiptData): Uint8Array {
     .text('Items Purchased')
     .newLine()
     .bold(false)
-    .newLine()
-    .items(data.items, maxLineLength)
-    .newLine()
     .separator(maxLineLength)
-    .text(`Subtotal: ${formatCurrency(data.subtotal)}`)
+    .items(data.items, maxLineLength)
+    .separator(maxLineLength)
+    .text(`Subtotal: ${formatCurrency(data.subtotal)}`.padStart(maxLineLength))
     .newLine();
 
   if (data.discount > 0) {
-    encoder.text(`Discount: -${formatCurrency(data.discount)}`).newLine();
+    encoder.text(`Discount: -${formatCurrency(data.discount)}`.padStart(maxLineLength)).newLine();
   }
 
   encoder
-    .text(`Tax (11%): ${formatCurrency(data.tax)}`)
+    .text(`Tax (11%): ${formatCurrency(data.tax)}`.padStart(maxLineLength))
     .newLine()
     .separator(maxLineLength)
     .bold(true)
-    .text(`Total: ${formatCurrency(data.total)}`)
+    .text(`Total: ${formatCurrency(data.total)}`.padStart(maxLineLength))
     .newLine()
     .bold(false)
     .separator(maxLineLength)
-    .text(`Cash Received: ${formatCurrency(data.payment_received)}`)
+    .text(`Cash: ${formatCurrency(data.payment_received)}`.padStart(maxLineLength))
     .newLine()
-    .text(`Change: ${formatCurrency(data.change_amount)}`)
+    .text(`Change: ${formatCurrency(data.change_amount)}`.padStart(maxLineLength))
     .feed(2)
     .align('center')
     .text('Please come again!')
