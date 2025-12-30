@@ -169,6 +169,10 @@ export function useBluetoothPrinter() {
     }));
   }, [handleDisconnect]);
 
+  useEffect(() => {
+    console.log({ state });
+  }, [state]);
+
   return {
     device: state.device,
     characteristic: state.characteristic,

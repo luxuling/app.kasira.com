@@ -15,6 +15,10 @@ import CartView from '@/app/dashboard/pos/components/cart-view';
 import CheckoutForm from '@/app/dashboard/pos/components/checkout-form';
 import ReceiptModal from '@/app/dashboard/pos/components/receipt-modal';
 import { decimalInputToNumber } from '@/lib/utils/number-formatter';
+import { useBluetoothPrinter } from '@/hooks/use-bluetooth-printer';
+import { toast } from 'sonner';
+import { generateReceipt } from '@/lib/escpos-encoder';
+import { ReceiptData } from '@/types/printer';
 
 export function POSFormView() {
   const [posState, setPosState] = React.useState<POSState>({
@@ -22,6 +26,8 @@ export function POSFormView() {
     customer_name: posActions.generateCustomerName(),
     payment_received: '0',
   });
+
+  const { print, isConnected } = useBluetoothPrinter();
 
   const [isLoading, setIsLoading] = React.useState(false);
 
@@ -84,6 +90,19 @@ export function POSFormView() {
     });
   }, []);
 
+  const handlePrint = async (receiptData: ReceiptData) => {
+    if (!isConnected) return;
+
+    try {
+      const receiptBytes = generateReceipt(receiptData);
+      await print(receiptBytes);
+      toast.success('Receipt printed successfully');
+    } catch (error) {
+      console.error('Print failed:', error);
+      toast.error('Failed to print receipt. Check printer connection.');
+    }
+  };
+
   const completeSale = React.useCallback(async () => {
     if (posState.cart.items.length === 0) {
       return { success: false, error: 'Cart is empty' };
@@ -102,6 +121,25 @@ export function POSFormView() {
       );
 
       if (result.success) {
+        await handlePrint({
+          sale_number: result.sale_number || '',
+          customer_name: posState.customer_name,
+          items: posState.cart.items.map((item) => ({
+            id: item.id,
+            product_name: item.product.name,
+            quantity: item.quantity,
+            subtotal: item.subtotal,
+          })),
+          subtotal: posState.cart.subtotal,
+          tax: posState.cart.tax,
+          discount: decimalInputToNumber(posState.cart.cart_discount),
+          total: posState.cart.total,
+          payment_received: decimalInputToNumber(posState.payment_received),
+          change_amount:
+            decimalInputToNumber(posState.payment_received) -
+            posState.cart.total,
+          created_at: new Date().toISOString(),
+        });
         // Prepare receipt data
         setReceiptData({
           sale_number: result.sale_number || '',
@@ -112,7 +150,9 @@ export function POSFormView() {
           discount: decimalInputToNumber(posState.cart.cart_discount),
           total: posState.cart.total,
           payment_received: decimalInputToNumber(posState.payment_received),
-          change_amount:decimalInputToNumber(posState.payment_received) - posState.cart.total,
+          change_amount:
+            decimalInputToNumber(posState.payment_received) -
+            posState.cart.total,
           created_at: new Date().toISOString(),
         });
 
