@@ -15,10 +15,10 @@ import CartView from '@/app/dashboard/pos/components/cart-view';
 import CheckoutForm from '@/app/dashboard/pos/components/checkout-form';
 import ReceiptModal from '@/app/dashboard/pos/components/receipt-modal';
 import { decimalInputToNumber } from '@/lib/utils/number-formatter';
-import { useBluetoothPrinter } from '@/hooks/use-bluetooth-printer';
 import { toast } from 'sonner';
 import { generateReceipt } from '@/lib/escpos-encoder';
 import { ReceiptData } from '@/types/printer';
+import { useBluetoothPrinter } from '@/contexts/bluetooth-printer-context';
 
 export function POSFormView() {
   const [posState, setPosState] = React.useState<POSState>({

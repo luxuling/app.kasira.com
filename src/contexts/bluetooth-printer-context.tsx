@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback, useRef, useEffect } from 'react';
+import { createContext, useContext, useState, useCallback, useRef, useEffect, ReactNode } from 'react';
 import type { PrinterState } from '@/types/printer';
 
 interface BluetoothDevice {
@@ -46,7 +46,16 @@ declare global {
   }
 }
 
-export function useBluetoothPrinter() {
+interface BluetoothPrinterContextType extends PrinterState {
+  connect: () => Promise<{ success: boolean; error?: string }>;
+  print: (data: Uint8Array) => Promise<void>;
+  disconnect: () => void;
+  isSupported: boolean;
+}
+
+const BluetoothPrinterContext = createContext<BluetoothPrinterContextType | undefined>(undefined);
+
+export function BluetoothPrinterProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<PrinterState>({
     device: null,
     characteristic: null,
@@ -140,11 +149,11 @@ export function useBluetoothPrinter() {
       }
 
       try {
-        console.log("=====characteristic=====",state.characteristic)
-        console.log("=====printing=====")
+        console.log("=====characteristic=====", state.characteristic);
+        console.log("=====printing=====");
         await state.characteristic.writeValue(data as BufferSource);
       } catch (error) {
-        console.log("=====error=====",error)
+        console.log("=====error=====", error);
         const errorMessage =
           error instanceof Error ? error.message : 'Failed to print';
         setState((prev) => ({ ...prev, error: errorMessage }));
@@ -176,15 +185,25 @@ export function useBluetoothPrinter() {
     console.log({ state });
   }, [state]);
 
-  return {
-    device: state.device,
-    characteristic: state.characteristic,
-    isConnected: state.isConnected,
-    isConnecting: state.isConnecting,
-    error: state.error,
+  const value: BluetoothPrinterContextType = {
+    ...state,
     connect,
     print,
     disconnect,
     isSupported: typeof navigator !== 'undefined' && 'bluetooth' in navigator,
   };
+
+  return (
+    <BluetoothPrinterContext.Provider value={value}>
+      {children}
+    </BluetoothPrinterContext.Provider>
+  );
+}
+
+export function useBluetoothPrinter() {
+  const context = useContext(BluetoothPrinterContext);
+  if (context === undefined) {
+    throw new Error('useBluetoothPrinter must be used within a BluetoothPrinterProvider');
+  }
+  return context;
 }

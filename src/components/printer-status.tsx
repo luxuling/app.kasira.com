@@ -1,8 +1,8 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
+import { useBluetoothPrinter } from '@/contexts/bluetooth-printer-context';
 import { Printer, CheckCircle2, XCircle } from 'lucide-react';
-import { useBluetoothPrinter } from '@/hooks/use-bluetooth-printer';
 import { toast } from 'sonner';
 
 export function PrinterStatus() {
