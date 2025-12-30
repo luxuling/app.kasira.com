@@ -151,7 +151,33 @@ export function BluetoothPrinterProvider({ children }: { children: ReactNode }) 
       try {
         console.log("=====characteristic=====", state.characteristic);
         console.log("=====printing=====");
-        await state.characteristic.writeValue(data as BufferSource);
+        console.log("=====total data length=====", data.length);
+        
+        // Determine chunk size based on characteristic properties
+        // Start with 20 bytes (minimum safe size for BLE)
+        // Some printers support larger chunks (typically 128, 256, or 512 bytes)
+        let chunkSize = 20;
+        
+        // Try to use writeWithoutResponse for better performance if available
+        const useWriteWithoutResponse = state.characteristic.properties.writeWithoutResponse;
+        
+        if (useWriteWithoutResponse) {
+          // Can use slightly larger chunks with writeWithoutResponse
+          chunkSize = 128;
+        }
+        
+        console.log("=====using chunk size=====", chunkSize);
+        console.log("=====write method=====", useWriteWithoutResponse ? "writeWithoutResponse" : "write");
+        
+        for (let i = 0; i < data.length; i += chunkSize) {
+          const chunk = data.slice(i, Math.min(i + chunkSize, data.length));
+          await state.characteristic.writeValue(chunk as BufferSource);
+          
+          // Delay between chunks - shorter for writeWithoutResponse
+          await new Promise(resolve => setTimeout(resolve, useWriteWithoutResponse ? 5 : 10));
+        }
+        
+        console.log("=====print complete=====");
       } catch (error) {
         console.log("=====error=====", error);
         const errorMessage =
