@@ -2,11 +2,12 @@
 
 import { Button } from '@/components/ui/button';
 import { Printer, CheckCircle2, XCircle } from 'lucide-react';
-import { useUsbPrinter } from '@/hooks/use-usb-printer';
+import { useBluetoothPrinter } from '@/hooks/use-bluetooth-printer';
 import { toast } from 'sonner';
 
 export function PrinterStatus() {
-  const { connect, disconnect, isConnected, isConnecting } = useUsbPrinter();
+  const { connect, disconnect, isConnected, isConnecting, isSupported } =
+    useBluetoothPrinter();
 
   const handleConnectPrinter = async () => {
     const result = await connect();
@@ -21,6 +22,10 @@ export function PrinterStatus() {
     disconnect();
     toast.info('Printer disconnected');
   };
+
+  if (!isSupported) {
+    return null;
+  }
 
   return (
     <Button
