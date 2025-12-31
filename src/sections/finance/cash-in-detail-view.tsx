@@ -172,7 +172,7 @@ export default function CashInDetailView({ cashInId }: CashInDetailViewProps) {
                     </span>
                   </div>
                   <div className="text-muted-foreground flex justify-between">
-                    <span>Tax (11%)</span>
+                    <span>Tax ({Math.round(sales.tax_rate * 100)}%)</span>
                     <span>{formatCurrency(sales.tax)}</span>
                   </div>
                   <div className="text-muted-foreground flex justify-between">

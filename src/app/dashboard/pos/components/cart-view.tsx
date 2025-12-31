@@ -7,11 +7,10 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
 import { Minus, Plus, Trash2, ShoppingCart } from 'lucide-react';
-import {
-  inputToDecimal,
-} from '@/lib/utils/number-formatter';
+import { inputToDecimal } from '@/lib/utils/number-formatter';
 import type { CartItem, POSCart } from '@/types/pos';
 import { formatCurrency } from '@/lib/utils';
+import { settingsActions } from '@/lib/settings-actions';
 
 interface CartViewProps {
   cart: POSCart;
@@ -26,6 +25,16 @@ export default function CartView({
   onRemoveItem,
   onCartDiscountChange,
 }: CartViewProps) {
+  const [taxRate, setTaxRate] = React.useState<number>(0);
+
+  React.useEffect(() => {
+    const fetchTaxRate = async () => {
+      const { data } = await settingsActions.getTaxRate();
+      setTaxRate(data);
+    };
+    fetchTaxRate();
+  }, []);
+
   const handleQuantityChange = (
     itemId: string,
     currentQuantity: number,
@@ -199,7 +208,7 @@ export default function CartView({
             <span>{formatCurrency(cart.subtotal)}</span>
           </div>
           <div className="flex justify-between text-sm">
-            <span>Tax (11%):</span>
+            <span>Tax ({Math.round(taxRate * 100)}%):</span>
             <span>{formatCurrency(cart.tax)}</span>
           </div>
           <div className="flex justify-between text-lg font-semibold">

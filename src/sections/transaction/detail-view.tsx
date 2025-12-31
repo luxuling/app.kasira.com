@@ -332,7 +332,7 @@ export default function TransactionDetailView({
                   </div>
                 )}
                 <div className="flex items-center justify-between">
-                  <span>Tax (11%):</span>
+                  <span>Tax ({Math.round(transaction.tax_rate * 100)}%):</span>
                   <span>{formatCurrency(transaction.tax)}</span>
                 </div>
                 <Separator />
@@ -360,6 +360,7 @@ export default function TransactionDetailView({
                         items: transaction.sale_items,
                         subtotal: transaction.subtotal,
                         tax: transaction.tax,
+                        tax_rate: transaction.tax_rate,
                         discount: transaction.discount,
                         total: transaction.total,
                         payment_received: transaction.payment_received,
@@ -371,7 +372,10 @@ export default function TransactionDetailView({
                   fileName={`receipt-${transaction.sale_number}.pdf`}
                 >
                   {({ loading, error }) => (
-                    <Button className="w-full cursor-pointer" disabled={loading || !!error}>
+                    <Button
+                      className="w-full cursor-pointer"
+                      disabled={loading || !!error}
+                    >
                       <Download className="mr-2 h-4 w-4" />
                       {loading
                         ? 'Generating PDF...'
@@ -382,7 +386,7 @@ export default function TransactionDetailView({
                   )}
                 </PDFDownloadLink>
 
-                <Button variant="outline" className="w-full mt-3" asChild>
+                <Button variant="outline" className="mt-3 w-full" asChild>
                   <Link href={routes.transaction.list}>
                     <ArrowLeft className="h-4 w-4" />
                     Back to Transactions

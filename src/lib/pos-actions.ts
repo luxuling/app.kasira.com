@@ -11,6 +11,7 @@ import type {
   SaleResult,
   SearchProductResponse,
 } from '@/types/pos';
+import { settingsActions } from './settings-actions';
 
 export const posActions = {
   // Generate auto customer name with timestamp
@@ -97,7 +98,8 @@ export const posActions = {
   // Cart calculations with proper currency formatting
   calculateCartTotals(
     items: CartItem[],
-    cartDiscount: string
+    cartDiscount: string,
+    taxRate: number
   ): {
     subtotal: number;
     tax: number;
@@ -109,7 +111,7 @@ export const posActions = {
 
     // Ensure subtotal doesn't go negative
     const finalSubtotal = Math.max(0, subtotal);
-    const tax = finalSubtotal * 0.11; // 11% tax rate
+    const tax = finalSubtotal * taxRate;
     const total = finalSubtotal + tax;
 
     return { subtotal: finalSubtotal, tax, total };
@@ -262,6 +264,7 @@ export const posActions = {
             customer_name: saleData.customer_name,
             subtotal: cart.subtotal,
             tax: cart.tax,
+            tax_rate: cart.tax_rate,
             discount: decimalInputToNumber(cart.cart_discount),
             total: cart.total,
             payment_method: saleData.payment_method,
@@ -309,11 +312,12 @@ export const posActions = {
   },
 
   // Create initial cart
-  createInitialCart(): POSCart {
+  async createInitialCart(): Promise<POSCart> {
+    const { data } = await settingsActions.getTaxRate();
     return {
       items: [],
       subtotal: 0,
-      tax_rate: 0.11,
+      tax_rate: data,
       tax: 0,
       cart_discount: '0',
       total: 0,

@@ -22,10 +22,28 @@ import { useBluetoothPrinter } from '@/contexts/bluetooth-printer-context';
 
 export function POSFormView() {
   const [posState, setPosState] = React.useState<POSState>({
-    cart: posActions.createInitialCart(),
+    cart: {
+      items: [],
+      subtotal: 0,
+      tax_rate: 0,
+      tax: 0,
+      cart_discount: '0',
+      total: 0,
+    },
     customer_name: posActions.generateCustomerName(),
     payment_received: '0',
   });
+
+  React.useEffect(() => {
+    const initializeCart = async () => {
+      const cart = await posActions.createInitialCart();
+      setPosState((prev) => ({
+        ...prev,
+        cart,
+      }));
+    };
+    initializeCart();
+  }, []);
 
   const { print, isConnected } = useBluetoothPrinter();
 
@@ -39,6 +57,7 @@ export function POSFormView() {
     items: CartItem[];
     subtotal: number;
     tax: number;
+    tax_rate: number;
     discount: number;
     total: number;
     payment_received: number;
@@ -52,7 +71,8 @@ export function POSFormView() {
         const discount = cartDiscount ?? prev.cart.cart_discount;
         const { subtotal, tax, total } = posActions.calculateCartTotals(
           newItems,
-          discount
+          discount,
+          prev.cart.tax_rate
         );
 
         return {
@@ -74,7 +94,8 @@ export function POSFormView() {
     setPosState((prev) => {
       const { subtotal, tax, total } = posActions.calculateCartTotals(
         prev.cart.items,
-        discount
+        discount,
+        prev.cart.tax_rate
       );
 
       return {
@@ -132,6 +153,7 @@ export function POSFormView() {
           })),
           subtotal: posState.cart.subtotal,
           tax: posState.cart.tax,
+          tax_rate: posState.cart.tax_rate,
           discount: decimalInputToNumber(posState.cart.cart_discount),
           total: posState.cart.total,
           payment_received: decimalInputToNumber(posState.payment_received),
@@ -147,6 +169,7 @@ export function POSFormView() {
           items: posState.cart.items,
           subtotal: posState.cart.subtotal,
           tax: posState.cart.tax,
+          tax_rate: posState.cart.tax_rate,
           discount: decimalInputToNumber(posState.cart.cart_discount),
           total: posState.cart.total,
           payment_received: decimalInputToNumber(posState.payment_received),
@@ -160,8 +183,9 @@ export function POSFormView() {
         setIsReceiptModalOpen(true);
 
         // Reset cart for next transaction
+        const newCart = await posActions.createInitialCart();
         setPosState({
-          cart: posActions.createInitialCart(),
+          cart: newCart,
           customer_name: posActions.generateCustomerName(),
           payment_received: '0',
         });

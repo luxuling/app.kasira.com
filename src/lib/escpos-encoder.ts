@@ -12,6 +12,7 @@ interface ReceiptData {
   subtotal: number;
   discount: number;
   tax: number;
+  tax_rate: number;
   total: number;
   payment_received: number;
   change_amount: number;
@@ -107,18 +108,20 @@ class ESCPOSEncoder {
     for (const item of items) {
       const qtyInfo = `x${item.quantity}`;
       const priceStr = formatCurrency(item.subtotal);
-      
+
       // Calculate available space for product name
       const availableSpace = maxLength - qtyInfo.length - priceStr.length - 2;
 
       // Wrap product name if needed
       const wrappedLines = this.wrapText(item.product_name, availableSpace);
-      
+
       for (let i = 0; i < wrappedLines.length; i++) {
         if (i === 0) {
           // First line with quantity and price
           const line = wrappedLines[i].padEnd(availableSpace) + ' ' + qtyInfo;
-          this.text(line.padEnd(maxLength - priceStr.length) + priceStr).newLine();
+          this.text(
+            line.padEnd(maxLength - priceStr.length) + priceStr
+          ).newLine();
         } else {
           // Subsequent lines (wrapped text only)
           this.text(wrappedLines[i]).newLine();
@@ -142,9 +145,9 @@ const dateTimeUtils = {
       month: 'short',
       year: 'numeric',
       hour: '2-digit',
-      minute: '2-digit'
+      minute: '2-digit',
     });
-  }
+  },
 };
 
 function generateReceipt(data: ReceiptData): Uint8Array {
@@ -180,11 +183,19 @@ function generateReceipt(data: ReceiptData): Uint8Array {
     .newLine();
 
   if (data.discount > 0) {
-    encoder.text(`Discount: -${formatCurrency(data.discount)}`.padStart(maxLineLength)).newLine();
+    encoder
+      .text(
+        `Discount: -${formatCurrency(data.discount)}`.padStart(maxLineLength)
+      )
+      .newLine();
   }
 
   encoder
-    .text(`Tax (11%): ${formatCurrency(data.tax)}`.padStart(maxLineLength))
+    .text(
+      `Tax (${Math.round(data.tax_rate * 100)}%): ${formatCurrency(data.tax)}`.padStart(
+        maxLineLength
+      )
+    )
     .newLine()
     .separator(maxLineLength)
     .bold(true)
@@ -192,9 +203,13 @@ function generateReceipt(data: ReceiptData): Uint8Array {
     .newLine()
     .bold(false)
     .separator(maxLineLength)
-    .text(`Cash: ${formatCurrency(data.payment_received)}`.padStart(maxLineLength))
+    .text(
+      `Cash: ${formatCurrency(data.payment_received)}`.padStart(maxLineLength)
+    )
     .newLine()
-    .text(`Change: ${formatCurrency(data.change_amount)}`.padStart(maxLineLength))
+    .text(
+      `Change: ${formatCurrency(data.change_amount)}`.padStart(maxLineLength)
+    )
     .feed(2)
     .align('center')
     .text('Please come again!')

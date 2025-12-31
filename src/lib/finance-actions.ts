@@ -134,6 +134,7 @@ export const financeActions = {
             customer_name,
             subtotal,
             tax,
+            tax_rate,
             discount,
             total,
             payment_method,

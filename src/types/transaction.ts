@@ -4,6 +4,7 @@ export interface Sale {
   customer_name: string | null;
   subtotal: number;
   tax: number;
+  tax_rate: number;
   discount: number;
   total: number;
   payment_method: string | null;

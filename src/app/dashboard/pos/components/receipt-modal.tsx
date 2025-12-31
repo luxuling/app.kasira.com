@@ -20,6 +20,7 @@ interface ReceiptModalProps {
     items: CartItem[];
     subtotal: number;
     tax: number;
+    tax_rate: number;
     discount: number;
     total: number;
     payment_received: number;
@@ -118,7 +119,7 @@ export default function ReceiptModal({
               </div>
             )}
             <div className="flex justify-between text-sm">
-              <span>Tax (11%):</span>
+              <span>Tax ({Math.round(saleData.tax_rate * 100)}%):</span>
               <span>{formatCurrency(saleData.tax)}</span>
             </div>
             <div className="flex justify-between font-bold">

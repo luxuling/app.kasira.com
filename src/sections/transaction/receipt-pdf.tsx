@@ -121,6 +121,7 @@ interface ReceiptDocumentProps {
     items: SaleItem[];
     subtotal: number;
     tax: number;
+    tax_rate: number;
     discount: number;
     total: number;
     payment_received: number;
@@ -192,7 +193,7 @@ export function ReceiptDocument({ data }: ReceiptDocumentProps) {
             </View>
           )}
           <View style={styles.totalRow}>
-            <Text>Tax (11%):</Text>
+            <Text>Tax ({Math.round(data.tax_rate * 100)}%):</Text>
             <Text>{formatCurrency(data.tax)}</Text>
           </View>
           <View style={styles.divider} />

@@ -48,6 +48,7 @@ export interface ReceiptData {
   }>;
   subtotal: number;
   tax: number;
+  tax_rate: number;
   discount: number;
   total: number;
   payment_received: number;

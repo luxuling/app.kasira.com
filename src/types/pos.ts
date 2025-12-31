@@ -14,7 +14,7 @@ export interface CartItem {
 export interface POSCart {
   items: CartItem[];
   subtotal: number;
-  tax_rate: number; // Fixed 0.11 (11%)
+  tax_rate: number;
   tax: number;
   cart_discount: string;
   total: number;

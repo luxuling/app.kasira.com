@@ -12,6 +12,7 @@ import {
   ArrowUpRight,
   Tag,
   CreditCard,
+  Settings,
 } from 'lucide-react';
 
 export type RouteConfig = {
@@ -54,7 +55,8 @@ export const routes = {
     expenseCategories: {
       list: '/dashboard/management/expense-categories',
       create: '/dashboard/management/expense-categories/create',
-      edit: (id: string) => `/dashboard/management/expense-categories/${id}/edit`,
+      edit: (id: string) =>
+        `/dashboard/management/expense-categories/${id}/edit`,
     },
   },
   finance: {
@@ -73,6 +75,9 @@ export const routes = {
       edit: (id: string) => `/dashboard/finance/expenses/${id}/edit`,
       detail: (id: string) => `/dashboard/finance/expenses/${id}`,
     },
+  },
+  settings: {
+    index: '/dashboard/settings',
   },
 } as const;
 
@@ -152,6 +157,12 @@ export const navigationItems: RouteConfig[] = [
       },
     ],
   },
+  {
+    path: routes.settings.index,
+    label: 'Settings',
+    icon: Settings,
+    description: 'Configure application settings',
+  },
 ];
 
 export const publicRoutes = [routes.auth.login];
@@ -185,4 +196,5 @@ export const breadcrumbLabels: Record<string, string> = {
   '/dashboard/finance/expenses/create': 'Create Expense',
   '/dashboard/finance/expenses/[id]': 'Expense Details',
   '/auth/login': 'Sign In',
+  '/dashboard/settings': 'Settings',
 };
