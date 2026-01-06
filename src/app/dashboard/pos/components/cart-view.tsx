@@ -7,7 +7,11 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
 import { Minus, Plus, Trash2, ShoppingCart } from 'lucide-react';
-import { inputToDecimal } from '@/lib/utils/number-formatter';
+import {
+  inputToDecimal,
+  decimalToInput,
+  decimalInputToNumber,
+} from '@/lib/utils/number-formatter';
 import type { CartItem, POSCart } from '@/types/pos';
 import { formatCurrency } from '@/lib/utils';
 import { settingsActions } from '@/lib/settings-actions';
@@ -54,6 +58,12 @@ export default function CartView({
     onCartDiscountChange(formattedValue);
   };
 
+  const getNumericQuantity = (quantity: number | string): number => {
+    return typeof quantity === 'string'
+      ? decimalInputToNumber(quantity)
+      : quantity;
+  };
+
   const getStockStatusColor = (currentStock: number, quantity: number) => {
     if (currentStock === 0) return 'destructive';
     if (currentStock < quantity) return 'destructive';
@@ -66,6 +76,27 @@ export default function CartView({
     if (currentStock < quantity) return 'Insufficient Stock';
     if (currentStock <= quantity + 2) return 'Low Stock';
     return 'In Stock';
+  };
+
+  const handleQuantityInputChange = (
+    itemId: string,
+    currentQuantity: number | string,
+    maxStock: number,
+    inputString: string
+  ) => {
+    const formattedInput = inputToDecimal(inputString);
+    const numericValue = decimalInputToNumber(formattedInput);
+
+    if (formattedInput === '') {
+      onUpdateItem(itemId, 'quantity', '');
+      return;
+    }
+
+    const cappedQuantity = Math.max(
+      1,
+      Math.min(maxStock, Math.round(numericValue))
+    );
+    onUpdateItem(itemId, 'quantity', cappedQuantity);
   };
 
   if (!cart.items || cart.items.length === 0) {
@@ -118,13 +149,13 @@ export default function CartView({
                   <Badge
                     variant={getStockStatusColor(
                       item.product.current_stock,
-                      item.quantity
+                      getNumericQuantity(item.quantity)
                     )}
                     className="text-xs"
                   >
                     {getStockStatusText(
                       item.product.current_stock,
-                      item.quantity
+                      getNumericQuantity(item.quantity)
                     )}
                   </Badge>
                 </div>
@@ -137,23 +168,68 @@ export default function CartView({
                     size="sm"
                     variant="ghost"
                     onClick={() =>
-                      handleQuantityChange(item.id, item.quantity, -1)
+                      handleQuantityChange(
+                        item.id,
+                        getNumericQuantity(item.quantity),
+                        -1
+                      )
                     }
-                    disabled={item.quantity <= 1}
+                    disabled={getNumericQuantity(item.quantity) <= 1}
                     className="h-8 w-8 p-0"
                   >
                     <Minus className="h-3 w-3" />
                   </Button>
-                  <span className="w-12 text-center text-sm font-medium">
-                    {item.quantity}
-                  </span>
+                  <Input
+                    type="text"
+                    value={
+                      typeof item.quantity === 'string'
+                        ? item.quantity
+                        : decimalToInput(item.quantity)
+                    }
+                    onChange={(e) =>
+                      handleQuantityInputChange(
+                        item.id,
+                        item.quantity,
+                        item.product.current_stock,
+                        e.target.value
+                      )
+                    }
+                    onBlur={() => {
+                      if (
+                        typeof item.quantity === 'string' &&
+                        (item.quantity === '' ||
+                          decimalInputToNumber(item.quantity) < 1)
+                      ) {
+                        onUpdateItem(item.id, 'quantity', 1);
+                      } else if (typeof item.quantity === 'number') {
+                        const capped = Math.max(
+                          1,
+                          Math.min(item.product.current_stock, item.quantity)
+                        );
+                        if (capped !== item.quantity) {
+                          onUpdateItem(item.id, 'quantity', capped);
+                        }
+                      }
+                    }}
+                    className="h-8 w-20 border-0 p-0 text-center text-sm focus-visible:ring-0 focus-visible:ring-offset-0"
+                    min={1}
+                    max={item.product.current_stock}
+                    step={1}
+                  />
                   <Button
                     size="sm"
                     variant="ghost"
                     onClick={() =>
-                      handleQuantityChange(item.id, item.quantity, 1)
+                      handleQuantityChange(
+                        item.id,
+                        getNumericQuantity(item.quantity),
+                        1
+                      )
                     }
-                    disabled={item.quantity >= item.product.current_stock}
+                    disabled={
+                      typeof item.quantity === 'number' &&
+                      item.quantity >= item.product.current_stock
+                    }
                     className="h-8 w-8 p-0"
                   >
                     <Plus className="h-3 w-3" />

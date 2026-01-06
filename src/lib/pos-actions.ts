@@ -88,11 +88,13 @@ export const posActions = {
   // Calculate item subtotal
   calculateItemSubtotal(
     product: Product,
-    quantity: number,
+    quantity: number | string,
     discount: string
   ): number {
+    const numericQuantity =
+      typeof quantity === 'string' ? decimalInputToNumber(quantity) : quantity;
     const discountAmount = decimalInputToNumber(discount);
-    return product.sell_price * quantity - discountAmount;
+    return product.sell_price * numericQuantity - discountAmount;
   },
 
   // Cart calculations with proper currency formatting
@@ -137,7 +139,11 @@ export const posActions = {
     if (existingItemIndex >= 0) {
       // Update existing item quantity
       const existingItem = currentItems[existingItemIndex];
-      const newQuantity = existingItem.quantity + quantity;
+      const existingQuantity =
+        typeof existingItem.quantity === 'string'
+          ? decimalInputToNumber(existingItem.quantity)
+          : existingItem.quantity;
+      const newQuantity = existingQuantity + quantity;
 
       // Validate stock for updated quantity
       if (!this.validateStock(product, newQuantity)) {
@@ -184,14 +190,28 @@ export const posActions = {
     const updatedItems = [...currentItems];
 
     if (field === 'quantity') {
-      const newQuantity =
-        typeof value === 'number' ? value : parseInt(value) || 0;
+      let newQuantity: number | string;
 
-      // Validate stock
-      if (!this.validateStock(item.product, newQuantity)) {
-        throw new Error(
-          `Insufficient stock. Only ${item.product.current_stock} available`
-        );
+      if (typeof value === 'string') {
+        if (value === '') {
+          newQuantity = value;
+        } else {
+          newQuantity = decimalInputToNumber(value);
+        }
+      } else {
+        newQuantity = value;
+      }
+
+      if (typeof newQuantity === 'number') {
+        if (newQuantity < 1) {
+          throw new Error('Quantity must be at least 1');
+        }
+
+        if (!this.validateStock(item.product, newQuantity)) {
+          throw new Error(
+            `Insufficient stock. Only ${item.product.current_stock} available`
+          );
+        }
       }
 
       updatedItems[itemIndex] = {

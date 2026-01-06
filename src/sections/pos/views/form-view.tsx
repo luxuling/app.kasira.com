@@ -148,7 +148,10 @@ export function POSFormView() {
           items: posState.cart.items.map((item) => ({
             id: item.id,
             product_name: item.product.name,
-            quantity: item.quantity,
+            quantity:
+              typeof item.quantity === 'string'
+                ? decimalInputToNumber(item.quantity)
+                : item.quantity,
             subtotal: item.subtotal,
           })),
           subtotal: posState.cart.subtotal,

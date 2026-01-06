@@ -6,7 +6,7 @@ export type { Product };
 export interface CartItem {
   id: string; // product_id as unique identifier
   product: Product;
-  quantity: number;
+  quantity: number | string;
   item_discount: string; // Use string for input format
   subtotal: number;
 }
