@@ -35,12 +35,18 @@ import {
   Calendar,
   DollarSign,
   CreditCard,
+  Printer,
+  CheckCircle2,
+  XCircle,
 } from 'lucide-react';
 import { formatCurrency, formatDateTime } from '@/lib/utils';
 import { toast } from 'sonner';
 import type { TransactionDetailResponse } from '@/types/transaction';
 import { PDFDownloadLink } from '@react-pdf/renderer';
 import { ReceiptDocument } from './receipt-pdf';
+import { generateReceipt } from '@/lib/escpos-encoder';
+import type { ReceiptData } from '@/types/printer';
+import { useBluetoothPrinter } from '@/contexts/bluetooth-printer-context';
 
 export default function TransactionDetailView({
   transactionId,
@@ -50,6 +56,7 @@ export default function TransactionDetailView({
   const [transaction, setTransaction] =
     React.useState<TransactionDetailResponse['data']>(null);
   const [loading, setLoading] = React.useState(true);
+  const { print, isConnected, isConnecting } = useBluetoothPrinter();
 
   const fetchTransaction = React.useCallback(async () => {
     try {
@@ -72,6 +79,43 @@ export default function TransactionDetailView({
   React.useEffect(() => {
     fetchTransaction();
   }, [fetchTransaction]);
+
+  const handlePrint = async () => {
+    if (!isConnected) {
+      toast.error('Printer not connected. Please connect the printer first.');
+      return;
+    }
+
+    if (!transaction) return;
+
+    try {
+      const receiptData: ReceiptData = {
+        sale_number: transaction.sale_number,
+        customer_name: transaction.customer_name || 'N/A',
+        items: transaction.sale_items.map((item) => ({
+          id: item.id,
+          product_name: item.product_name,
+          quantity: item.quantity,
+          subtotal: item.subtotal,
+        })),
+        subtotal: transaction.subtotal,
+        tax: transaction.tax,
+        tax_rate: transaction.tax_rate,
+        discount: transaction.discount,
+        total: transaction.total,
+        payment_received: transaction.payment_received,
+        change_amount: transaction.change_amount,
+        created_at: transaction.created_at,
+      };
+
+      const receiptBytes = generateReceipt(receiptData);
+      await print(receiptBytes);
+      toast.success('Receipt printed successfully');
+    } catch (error) {
+      console.error('Print failed:', error);
+      toast.error('Failed to print receipt. Check printer connection.');
+    }
+  };
 
   if (loading) {
     return (
@@ -385,6 +429,27 @@ export default function TransactionDetailView({
                     </Button>
                   )}
                 </PDFDownloadLink>
+
+                <Button
+                  variant="outline"
+                  className="mt-3 w-full"
+                  onClick={handlePrint}
+                  disabled={!isConnected || isConnecting}
+                  isLoading={isConnecting}
+                >
+                  <Printer className="mr-2 h-4 w-4" />
+                  {isConnected ? (
+                    <>
+                      <CheckCircle2 className="mr-1 h-4 w-4 text-green-600" />
+                      Print Receipt
+                    </>
+                  ) : (
+                    <>
+                      <XCircle className="text-destructive mr-1 h-4 w-4" />
+                      Print Receipt
+                    </>
+                  )}
+                </Button>
 
                 <Button variant="outline" className="mt-3 w-full" asChild>
                   <Link href={routes.transaction.list}>
