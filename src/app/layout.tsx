@@ -17,7 +17,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Resimuka APP',
+  title: 'Kasira APP',
   description: 'POS APP, created by flexstudio.id',
 };
 
